@@ -1,3 +1,5 @@
+import { WhatsAppCheckout } from "@/components/whatsapp-checkout";
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomBytes } from "node:crypto";
 
 import { DonationAmountFields } from "@/components/donation-amount-fields";
@@ -38,6 +40,11 @@ export default async function DonationCheckoutPage({ searchParams }: DonationChe
   const selectedCampaign = params?.campaign ?? campaigns[0]?.slug;
   const selectedCampaignData = campaigns.find((campaign) => campaign.slug === selectedCampaign) ?? campaigns[0];
   const selectedCurrency = selectedCampaignData?.currency ?? "USD";
+  if (usesWhatsAppOperations()) {
+    const topic = normalizeDonationContributionIntent(params?.intent) === "coral" ? "adoption" : "donation";
+    const amount = parseDonationAmount(params?.amount);
+    return <WhatsAppCheckout topic={topic} locale={locale} context={[selectedCampaignData?.title, amount > 0 && selectedCampaignData ? `${selectedCurrency} ${amount}` : null]} />;
+  }
   const midtransEnabled = Boolean(midtransConfiguration()) && selectedCurrency.toUpperCase() === "IDR";
   const donationAmounts = selectedCampaignData ? suggestedDonationAmounts(selectedCampaignData.goal, selectedCurrency) : [];
   const requestedAmount = parseDonationAmount(params?.amount);

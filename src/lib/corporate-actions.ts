@@ -1,5 +1,6 @@
 "use server";
 
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomBytes } from "node:crypto";
 
 import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
@@ -1024,6 +1025,7 @@ export async function runDueCorporateReportExportsAction(formData: FormData) {
 }
 
 export async function fundCorporateProjectAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/corporate/donations");
   const user = await requireCorporateOperatorRole("/corporate/donations");
   const requestedProgramId = textValue(formData.get("programId"), 80);
   const context = await corporateContext(user.id, requestedProgramId);

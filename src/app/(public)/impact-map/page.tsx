@@ -1,3 +1,5 @@
+import { ImpactMapView } from "@/components/reference-design/impact-map-view";
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ImpactMapPage() {
   const [sites, locale] = await Promise.all([getImpactMapSites(), getPreferredLocale()]);
+  if (usesWhatsAppOperations()) return <ImpactMapView sites={sites} locale={locale} />;
   const id = locale === "id";
   const { withVerifiedEvidence, verifiedEvidenceCount } = summarizeImpactSites(sites);
   const evidenceUpdates = sites.filter((site) => site.latestEvidence).slice(0, 3);

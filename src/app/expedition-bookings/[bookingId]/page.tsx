@@ -1,3 +1,5 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+import { terumbuWhatsApp } from "@/lib/whatsapp";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUserRoles, requireUser } from "@/lib/auth";
@@ -86,14 +88,20 @@ export default async function TravelBookingPage({ params, searchParams }: {
               <div className="flex flex-wrap gap-3"><Button type="submit" name="decision" value="approve" disabled={!change.quoteAcceptedAt || difference !== 0 && !change.adjustmentConfirmedAt}>{t("Approve change", "Setujui perubahan")}</Button>
                 {!change.adjustmentConfirmedAt && <Button type="submit" tone="secondary" name="decision" value="decline">{t("Decline", "Tolak")}</Button>}</div>
             </form>}
+            {usesWhatsAppOperations() && data.isOwner && difference > 0 && change.quoteAcceptedAt && !change.adjustmentConfirmedAt && (
+              <a className="inline-flex min-h-11 items-center rounded-full bg-[#0057e5] px-5 font-bold text-white" href={terumbuWhatsApp("booking-change", locale, [data.trip.title, data.booking.bookingCode, target ? date(target.startsAt) : null, `${change.participantsCount} ${t("travelers", "peserta")}`])}>
+                {t("Arrange payment on WhatsApp", "Atur pembayaran via WhatsApp")}
+              </a>
+            )}
             {data.isAdmin && difference !== 0 && !change.adjustmentConfirmedAt && change.quoteAcceptedAt && <form action={decideTravelBookingChangeAction} className="grid gap-3 border-t pt-3"><input type="hidden" name="id" value={bookingId} /><input type="hidden" name="changeId" value={change.id} />
               <p className="text-sm">{t("After verifying the external payment or refund, record its reconciliation reference. This does not charge or refund through a gateway.", "Setelah memverifikasi pembayaran atau refund eksternal, catat referensi rekonsiliasinya. Tindakan ini tidak melakukan penagihan atau refund melalui gateway.")}</p>
-              <label className="grid gap-2">{t("Reconciliation reference", "Referensi rekonsiliasi")}<input name="reference" minLength={6} maxLength={160} required pattern="[A-Za-z0-9][A-Za-z0-9_./-]{5,159}" className={field} /></label>
+              <label className="grid gap-2">{t("Reconciliation reference", "Referensi rekonsiliasi")}<input name="reference" minLength={6} maxLength={160} required pattern="[A-Za-z0-9][A-Za-z0-9_.\/\-]{5,159}" className={field} /></label>
+              {usesWhatsAppOperations() && <label className="grid gap-2">{t("Payment or refund date (WIB)", "Tanggal pembayaran atau refund (WIB)")}<input type="date" name="paymentDate" required className={field} /></label>}
               <Button type="submit" name="decision" value="settle">{t("Record verified adjustment", "Catat penyesuaian terverifikasi")}</Button>
             </form>}
             {data.isAdmin && change.adjustmentConfirmedAt && <form action={decideTravelBookingChangeAction} className="grid gap-3 border-t pt-3"><input type="hidden" name="id" value={bookingId} /><input type="hidden" name="changeId" value={change.id} />
               <p className="text-sm">{t("If the change cannot proceed, first reverse the external adjustment and verify it. Record the new reconciliation reference to allow cancellation or rejection.", "Jika perubahan tidak dapat dilanjutkan, kembalikan penyesuaian dana dan verifikasi hasilnya. Catat referensi rekonsiliasi baru agar permintaan dapat dibatalkan atau ditolak.")}</p>
-              <label className="grid gap-2">{t("Reversal reconciliation reference", "Referensi rekonsiliasi pengembalian")}<input name="reference" minLength={6} maxLength={160} required pattern="[A-Za-z0-9][A-Za-z0-9_./-]{5,159}" className={field} /></label>
+              <label className="grid gap-2">{t("Reversal reconciliation reference", "Referensi rekonsiliasi pengembalian")}<input name="reference" minLength={6} maxLength={160} required pattern="[A-Za-z0-9][A-Za-z0-9_.\/\-]{5,159}" className={field} /></label>
               <Button type="submit" name="decision" value="reverse-adjustment">{t("Record verified reversal", "Catat pengembalian terverifikasi")}</Button>
             </form>}
           </>}

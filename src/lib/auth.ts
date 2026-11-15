@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db/client";
 import { corporatePermissions, profiles, roles, sessions, userRoles, users } from "@/db/schema";
 import { defaultAuthenticatedPathForAccount, forbiddenRedirectPath, internalRedirectPath, REGULAR_ACCOUNT_HOME } from "@/lib/account-destinations";
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { shouldUseSecureSessionCookie } from "@/lib/session-cookie";
 import { newSessionToken, sessionTokenLookupCandidates, storedSessionToken } from "@/lib/session-token";
 export { createPasswordHash, verifyPassword } from "@/lib/password";
@@ -99,7 +100,7 @@ export async function getUserRoles(userId: string) {
 export async function getDefaultAuthenticatedPath(userId: string) {
   const roleKeys = await getUserRoles(userId);
 
-  if (roleKeys.some((role) => ["admin", "partner", "corporate_admin"].includes(role))) {
+  if (roleKeys.some((role) => ["admin", "corporate_admin"].includes(role) || (!usesWhatsAppOperations() && role === "partner"))) {
     return defaultAuthenticatedPathForAccount({ roles: roleKeys });
   }
 
@@ -132,11 +133,17 @@ export async function requirePartnerRole(nextPath = "/partner") {
   const user = await requireUser(nextPath);
   const roleKeys = await getUserRoles(user.id);
 
-  if (!roleKeys.includes("partner") || roleKeys.includes("admin")) {
+  if (usesWhatsAppOperations() || !roleKeys.includes("partner") || roleKeys.includes("admin")) {
     redirect(forbiddenRedirectPath(nextPath));
   }
 
   return user;
+}
+
+export async function requireConservationOperator(nextPath = "/partner") {
+  return usesWhatsAppOperations()
+    ? requireRole(["admin"], "/admin/conservation")
+    : requirePartnerRole(nextPath);
 }
 
 export async function requireCorporateAdminRole(nextPath = "/corporate") {

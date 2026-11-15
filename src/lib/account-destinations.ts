@@ -1,3 +1,5 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+
 export const REGULAR_ACCOUNT_HOME = "/dashboard";
 export const ACCESS_DENIED_PATH = "/forbidden";
 
@@ -15,10 +17,12 @@ export function forbiddenRedirectPath(requestedPath: string | null | undefined, 
 
 export function defaultAuthenticatedPathForAccount({
   roles,
-  hasCorporateAccess = false
+  hasCorporateAccess = false,
+  partnerPortalActive = !usesWhatsAppOperations()
 }: {
   roles: Iterable<string>;
   hasCorporateAccess?: boolean;
+  partnerPortalActive?: boolean;
 }) {
   const roleSet = new Set(roles);
 
@@ -26,7 +30,7 @@ export function defaultAuthenticatedPathForAccount({
     return "/admin";
   }
 
-  if (roleSet.has("partner")) {
+  if (partnerPortalActive && roleSet.has("partner")) {
     return "/partner";
   }
 

@@ -1,3 +1,5 @@
+import { ExpeditionDetailView } from "@/components/reference-design/expedition-detail-view";
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import {
   ArrowRight,
   Award,
@@ -592,6 +594,13 @@ export default async function ExpeditionDetailPage({
         : isIndonesian
           ? "Tanya jadwal"
           : "Ask about dates";
+
+  if (usesWhatsAppOperations()) return <>
+    <AnalyticsEvent event="expedition_view" properties={{ expeditionId: expedition.id, expeditionSlug: expedition.slug }} />
+    <JsonLd data={expeditionStructuredData} />
+    <ExpeditionDetailView trip={expedition} locale={locale} currency={displayCurrency}
+      selectedDeparture={query?.departure} selectedParticipants={query?.participants} />
+  </>;
 
   return (
     <>

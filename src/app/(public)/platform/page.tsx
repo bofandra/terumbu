@@ -1,3 +1,6 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+import { getPreferredLocale } from "@/lib/user-preferences";
+import { terumbuWhatsApp } from "@/lib/whatsapp";
 import {
   ArrowRight,
   BadgeCheck,
@@ -288,7 +291,27 @@ function Pill({ children }: { children: ReactNode }) {
   return <span className="rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-white/78 ring-1 ring-white/18">{children}</span>;
 }
 
-export default function PlatformPage() {
+export default async function PlatformPage() {
+  if (usesWhatsAppOperations()) {
+    const locale = await getPreferredLocale();
+    const id = locale === "id";
+    return <div className="terumbu-editorial">
+      <section className="bg-ocean-900 px-4 py-20 text-white">
+        <div className="mx-auto max-w-6xl">
+          <h1 className="public-display-title max-w-4xl font-bold">{id ? "Cara kerja Terumbu" : "How Terumbu works"}</h1>
+          <p className="mt-6 max-w-2xl text-lg">{id ? "Temukan kegiatan konservasi, belajar bersama Terumbu, dan telusuri dampak dari lapangan." : "Find conservation activities, learn with Terumbu, and trace the evidence from the field."}</p>
+        </div>
+      </section>
+      <section className="mx-auto grid max-w-6xl gap-5 px-4 py-16 sm:grid-cols-2">
+        {[
+          [id ? "Rencanakan dan bayar lewat WhatsApp" : "Plan and pay through WhatsApp", id ? "Tim Terumbu mengonfirmasi jadwal, ketersediaan, dan instruksi pembayaran. Admin mencatat pembayaran yang diterima." : "The Terumbu team confirms dates, availability, and payment instructions. An admin records funds once received."],
+          [id ? "Ikuti dampak dan riwayatmu" : "Track impact and your activity", id ? "Halaman proyek menampilkan bukti yang dipublikasikan. Riwayat booking, donasi, dan pembelajaran tersedia di akun masing-masing." : "Project pages display published evidence. Bookings, donations, and learning history are available in each account."]
+        ].map(([title, summary]) => <article className="rounded-2xl border bg-white p-6" key={title}><h2 className="text-2xl font-bold">{title}</h2><p className="mt-3">{summary}</p></article>)}
+        <ButtonLink href={terumbuWhatsApp("contact", locale)} tone="editorial" className="justify-self-start">{id ? "Hubungi Terumbu" : "Contact Terumbu"}</ButtonLink>
+      </section>
+    </div>;
+  }
+
   return (
     <>
       <section className="bg-ocean-900 text-white">

@@ -30,12 +30,15 @@ type AdminNavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
+  whatsapp?: boolean;
 };
 
 const adminNavItems: AdminNavItem[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/campaigns", label: "Donations", icon: FileCheck2 },
-  { href: "/admin/payment-instructions", label: "Payment setup", icon: CreditCard },
+  { href: "/admin/payment-instructions", label: "Payment setup", icon: CreditCard, whatsapp: false },
+  { href: "/admin/payments/external", label: "External payments", icon: CreditCard, whatsapp: true },
+  { href: "/admin/conservation", label: "Conservation", icon: Waves, whatsapp: true },
   { href: "/admin/expeditions", label: "Expeditions", icon: ShipWheel },
   { href: "/admin/destinations", label: "Destinations", icon: MapPinned },
   { href: "/admin/partners", label: "Partners", icon: Handshake },
@@ -68,18 +71,18 @@ function navItemIsActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function currentTaskForPath(pathname: string) {
-  const activeItem = adminNavItems
+function currentTaskForPath(pathname: string, items: AdminNavItem[]) {
+  const activeItem = items
     .filter((item) => navItemIsActive(pathname, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
 
   return activeItem?.label ?? "Overview";
 }
 
-function AdminNavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+function AdminNavLinks({ pathname, items, onNavigate }: { pathname: string; items: AdminNavItem[]; onNavigate?: () => void }) {
   return (
     <nav className="grid gap-2" aria-label="Admin sections">
-      {adminNavItems.map((item) => {
+      {items.map((item) => {
         const Icon = item.icon;
         const isActive = navItemIsActive(pathname, item.href);
 
@@ -103,9 +106,10 @@ function AdminNavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?
   );
 }
 
-export function AdminShell({ children, displayName, roleLabel }: { children: ReactNode; displayName: string; roleLabel: string }) {
+export function AdminShell({ children, displayName, roleLabel, whatsapp }: { children: ReactNode; displayName: string; roleLabel: string; whatsapp: boolean }) {
   const pathname = usePathname();
-  const currentTask = currentTaskForPath(pathname);
+  const items = adminNavItems.filter((item) => item.whatsapp === undefined || item.whatsapp === whatsapp);
+  const currentTask = currentTaskForPath(pathname, items);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileNavButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobileNavPanelRef = useRef<HTMLDivElement | null>(null);
@@ -182,7 +186,7 @@ export function AdminShell({ children, displayName, roleLabel }: { children: Rea
           </div>
 
           <div className="mt-5">
-            <AdminNavLinks pathname={pathname} />
+            <AdminNavLinks pathname={pathname} items={items} />
           </div>
         </aside>
 
@@ -264,7 +268,7 @@ export function AdminShell({ children, displayName, roleLabel }: { children: Rea
                     </button>
                   </div>
                   <div className="mt-5">
-                    <AdminNavLinks pathname={pathname} onNavigate={() => setMobileNavOpen(false)} />
+                    <AdminNavLinks pathname={pathname} items={items} onNavigate={() => setMobileNavOpen(false)} />
                   </div>
                 </div>
                 <button type="button" tabIndex={-1} aria-label="Close admin navigation" className="min-w-0 flex-1" onClick={() => setMobileNavOpen(false)} />

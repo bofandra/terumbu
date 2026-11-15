@@ -1,5 +1,7 @@
 import { cookies, headers } from "next/headers";
 
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+
 export const supportedLocales = ["en", "id"] as const;
 export type SupportedLocale = (typeof supportedLocales)[number];
 
@@ -11,13 +13,13 @@ export async function getPreferredLocale(): Promise<SupportedLocale> {
   if (supportedLocales.includes(routeLocale as SupportedLocale)) return routeLocale as SupportedLocale;
   const store = await cookies();
   const value = store.get("terumbu_locale")?.value;
-  return supportedLocales.includes(value as SupportedLocale) ? (value as SupportedLocale) : "en";
+  return supportedLocales.includes(value as SupportedLocale) ? (value as SupportedLocale) : usesWhatsAppOperations() ? "id" : "en";
 }
 
 export async function getPreferredDisplayCurrency(): Promise<DisplayCurrency> {
   const store = await cookies();
   const value = store.get("terumbu_currency")?.value;
-  return supportedDisplayCurrencies.includes(value as DisplayCurrency) ? (value as DisplayCurrency) : "USD";
+  return supportedDisplayCurrencies.includes(value as DisplayCurrency) ? (value as DisplayCurrency) : usesWhatsAppOperations() ? "IDR" : "USD";
 }
 
 export function localeTag(locale: SupportedLocale) {

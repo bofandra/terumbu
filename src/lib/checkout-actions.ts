@@ -1,5 +1,6 @@
 "use server";
 
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomBytes, randomUUID } from "node:crypto";
 
 import { and, eq } from "drizzle-orm";
@@ -51,6 +52,7 @@ function randomReference(prefix: string) {
 }
 
 export async function createDonationAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/checkout/donation");
   const campaignSlug = String(formData.get("campaignSlug") ?? "");
   const customAmount = parseDonationAmount(formData.get("customAmount"));
   const amount = customAmount > 0 ? customAmount : parseDonationAmount(formData.get("amount"));
@@ -232,10 +234,12 @@ export async function createDonationAction(formData: FormData) {
 }
 
 export async function bookExpeditionAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/checkout/expedition");
   return submitExpeditionCheckout(formData, "manual_external");
 }
 
 export async function bookMidtransExpeditionAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/checkout/expedition");
   return submitExpeditionCheckout(formData, "midtrans");
 }
 

@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import Link from "next/link";
 import { MapPinned, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -38,20 +39,21 @@ export default async function AdminImpactSiteDetailPage({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow="Donations / Impact sites / Read only"
+        eyebrow="Donations / Impact sites"
         title={site.name}
         description={`${site.ecosystemType} / ${site.region} / ${site.campaignTitle ?? "Unassigned staging site"}`}
         actionHref="/admin/campaigns/impact-sites"
         actionLabel="Back to impact sites"
       />
+      {usesWhatsAppOperations() ? <Link className="inline-flex min-h-11 items-center rounded-full bg-[#0057e5] px-5 text-sm font-bold text-white" href={"/admin/conservation/impact-sites"}>Manage sites and restoration batches ↗</Link> : null}
 
       <section className="rounded-lg border border-kelp-700/20 bg-kelp-100/50 p-4 shadow-soft">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-kelp-700" aria-hidden="true" />
           <div>
-            <h2 className="font-bold text-ocean-900">Partner-owned impact site</h2>
+            <h2 className="font-bold text-ocean-900">Conservation site</h2>
             <p className="mt-1 text-sm font-semibold leading-6 text-ocean-900/62">
-              Platform admins cannot edit partner-owned coordinates, campaign assignment, progress, or evidence counts. Verification level is a platform governance control and is managed separately below.
+              Use the conservation workspace to edit the location, campaign, and restoration progress. Manage the verification level here.
             </p>
           </div>
         </div>
@@ -100,7 +102,7 @@ export default async function AdminImpactSiteDetailPage({
       <section className={adminPanelClassName}>
         <div className="border-b border-ocean-900/10 p-4">
           <h2 className="text-xl font-bold text-ocean-900">Site snapshot</h2>
-          <p className="mt-1 text-sm font-semibold text-ocean-900/58">Partner-managed location and tracking data.</p>
+          <p className="mt-1 text-sm font-semibold text-ocean-900/58">Location and tracking data.</p>
         </div>
         <dl className="grid gap-3 p-4 md:grid-cols-2">
           <div className="rounded-lg bg-sand-50 p-4"><dt className="text-sm font-semibold text-ocean-900/54">Ecosystem</dt><dd className="mt-2 font-bold text-ocean-900">{site.ecosystemType}</dd></div>

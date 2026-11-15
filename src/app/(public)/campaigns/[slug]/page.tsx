@@ -1,3 +1,5 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+import { terumbuWhatsApp } from "@/lib/whatsapp";
 import {
   BookOpen,
   CalendarDays,
@@ -678,6 +680,7 @@ export default async function CampaignDetailPage({
 
             <aside className="grid h-fit gap-6 xl:sticky xl:top-28">
               <CampaignDonationCard
+                whatsappTitle={usesWhatsAppOperations() ? campaign.title : undefined}
                 campaignSlug={campaign.slug}
                 raisedLabel={`${formatCurrency(campaign.raised, campaign.currency)} ${isIndonesian ? "terkumpul" : "raised"}`}
                 progress={progress}
@@ -858,7 +861,7 @@ export default async function CampaignDetailPage({
                         {labels.sponsorshipBody}
                       </p>
                       {sponsorAmount > 0 ? (
-                        <ButtonLink href={`/checkout/donation?campaign=${campaign.slug}&amount=${sponsorAmount}&intent=coral`} tone="donation" className="mt-6">
+                        <ButtonLink href={usesWhatsAppOperations() ? terumbuWhatsApp("adoption", locale, [campaign.title, `${campaign.currency} ${sponsorAmount}`]) : `/checkout/donation?campaign=${campaign.slug}&amount=${sponsorAmount}&intent=coral`} tone="donation" className="mt-6">
                           {labels.sponsorCampaign}
                         </ButtonLink>
                       ) : null}
@@ -1123,9 +1126,9 @@ export default async function CampaignDetailPage({
                 <ButtonLink href="#updates" tone="light">{labels.followImplementation}</ButtonLink>
               ) : (
                 <>
-                  <ButtonLink href={`/checkout/donation?campaign=${campaign.slug}`} tone="donation">{labels.donateNow}</ButtonLink>
+                  <ButtonLink href={usesWhatsAppOperations() ? terumbuWhatsApp("donation", locale, [campaign.title]) : `/checkout/donation?campaign=${campaign.slug}`} tone="donation">{labels.donateNow}</ButtonLink>
                   {sponsorAmount > 0 ? (
-                    <ButtonLink href={`/checkout/donation?campaign=${campaign.slug}&amount=${sponsorAmount}&intent=coral`} className="bg-coral-500 text-white hover:bg-coral-700">
+                    <ButtonLink href={usesWhatsAppOperations() ? terumbuWhatsApp("adoption", locale, [campaign.title, `${campaign.currency} ${sponsorAmount}`]) : `/checkout/donation?campaign=${campaign.slug}&amount=${sponsorAmount}&intent=coral`} className="bg-coral-500 text-white hover:bg-coral-700">
                       {labels.sponsorCoral}
                     </ButtonLink>
                   ) : null}

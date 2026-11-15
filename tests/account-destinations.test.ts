@@ -5,8 +5,13 @@ import { forbiddenRedirectPath, defaultAuthenticatedPathForAccount, internalRedi
 
 test("role accounts default to their dedicated portal", () => {
   assert.equal(defaultAuthenticatedPathForAccount({ roles: ["admin", "user"] }), "/admin");
-  assert.equal(defaultAuthenticatedPathForAccount({ roles: ["partner", "user"] }), "/partner");
+  assert.equal(defaultAuthenticatedPathForAccount({ roles: ["partner", "user"], partnerPortalActive: true }), "/partner");
   assert.equal(defaultAuthenticatedPathForAccount({ roles: ["corporate_admin", "user"] }), "/corporate");
+});
+
+test("inactive partner role keeps traveler and corporate access", () => {
+  assert.equal(defaultAuthenticatedPathForAccount({ roles: ["partner"], partnerPortalActive: false }), "/dashboard");
+  assert.equal(defaultAuthenticatedPathForAccount({ roles: ["partner"], partnerPortalActive: false, hasCorporateAccess: true }), "/corporate");
 });
 
 test("regular accounts default to the public user dashboard", () => {

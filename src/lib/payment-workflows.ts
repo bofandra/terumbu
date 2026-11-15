@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomBytes } from "node:crypto";
 
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -529,7 +530,7 @@ export async function transitionDonationPayment(
     carbonKg: impact.carbonKg == null ? null : Number(impact.carbonKg.toFixed(2))
   };
 
-  if (contributionIntent === "monthly" && subscriptionId) {
+  if (!usesWhatsAppOperations() && contributionIntent === "monthly" && subscriptionId) {
     await database
       .update(donationSubscriptions)
       .set({
@@ -541,7 +542,7 @@ export async function transitionDonationPayment(
         updatedAt: now
       })
       .where(eq(donationSubscriptions.id, subscriptionId));
-  } else if (contributionIntent === "monthly") {
+  } else if (!usesWhatsAppOperations() && contributionIntent === "monthly") {
     subscriptionId = await ensureMonthlySubscription(database, {
       campaignId: donation.campaignId,
       userId: donation.userId,

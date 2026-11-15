@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { asc, and, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
@@ -7,7 +8,7 @@ import {
 } from "@/db/schema";
 import { sendTransactionalEmail } from "@/lib/email";
 import {
-  fetchMidtransTransactionStatus, midtransConfiguration, type MidtransConfiguration
+  fetchMidtransTransactionStatus, legacyMidtransStatusConfiguration, midtransConfiguration, type MidtransConfiguration
 } from "@/lib/midtrans";
 import { applyVerifiedMidtransStatus, type MidtransSettlementResult } from "@/lib/midtrans-settlement";
 
@@ -151,7 +152,7 @@ export async function processMissingMidtransWebhooks(
   now = new Date(),
   overrides: { config?: MidtransConfiguration | null; fetcher?: typeof fetch } = {}
 ) {
-  const config = overrides.config === undefined ? midtransConfiguration() : overrides.config;
+  const config = overrides.config === undefined ? (usesWhatsAppOperations() ? legacyMidtransStatusConfiguration() : midtransConfiguration()) : overrides.config;
   if (!config) return { disabled: true, scanned: 0, updated: 0, unchanged: 0, attention: 0, failed: 0 };
   const candidates = await pendingMidtransOrders(now);
   const results = { disabled: false, scanned: candidates.length, updated: 0, unchanged: 0, attention: 0, failed: 0 };

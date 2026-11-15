@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, MessageSquareText, ShieldCheck, Star, Users } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -69,12 +70,13 @@ export default async function AdminExpeditionDetailPage({ params, searchParams }
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow="Expeditions / Read only"
+        eyebrow="Expeditions"
         title={expedition.title}
         description={`${expedition.region} / ${expedition.durationDays} days / ${formatCurrency(expedition.basePrice, expedition.currency)}`}
         actionHref="/admin/expeditions"
         actionLabel="Expedition list"
       />
+      {usesWhatsAppOperations() ? <Link className="inline-flex min-h-11 items-center rounded-full bg-[#0057e5] px-5 text-sm font-bold text-white" href={`/admin/conservation/expeditions/${expeditionId}`}>Edit expedition and departures ↗</Link> : null}
 
       {savedMessage ? <AdminAlert tone="success">{savedMessage}</AdminAlert> : null}
       {errorMessage ? <AdminAlert tone="error">{errorMessage}</AdminAlert> : null}
@@ -103,7 +105,7 @@ export default async function AdminExpeditionDetailPage({ params, searchParams }
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-coral-700">Publication review</p>
               <h2 className="mt-2 text-xl font-bold text-ocean-900">Review partner expedition</h2>
               <p className="mt-1 max-w-2xl text-sm font-semibold leading-6 text-ocean-900/58">
-                Approval changes only publication state. Trip content, itinerary, departures, and logistics remain partner-owned.
+                Approval changes publication status. Use the conservation workspace to edit trip details, departures, and logistics.
               </p>
             </div>
             <AdminStatusBadge value={expedition.status} />

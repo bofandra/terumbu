@@ -1,5 +1,6 @@
 "use server";
 
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomBytes } from "node:crypto";
 
 import { and, eq, isNull, sql } from "drizzle-orm";
@@ -288,7 +289,9 @@ export async function processExpeditionInterestRequestAction(formData: FormData)
 }
 
 export async function processPartnerExpeditionInterestRequestAction(formData: FormData) {
-  const actor = await requireRole(["partner", "admin"], "/partner/expeditions");
+  const actor = usesWhatsAppOperations()
+    ? await requireRole(["admin"], "/admin/conservation/expeditions")
+    : await requireRole(["partner", "admin"], "/partner/expeditions");
   const requestId = formText(formData, "requestId");
   const status = normalizeExpeditionInterestRequestStatus(formData.get("status"));
   const note = formText(formData, "note") || null;

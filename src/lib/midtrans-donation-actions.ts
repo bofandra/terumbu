@@ -1,5 +1,6 @@
 "use server";
 
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomUUID } from "node:crypto";
 
 import { and, eq } from "drizzle-orm";
@@ -34,6 +35,7 @@ function validStoredSnapUrl(value: unknown, origin: string): value is string {
  * even a late webhook can always be reconciled to a known donation.
  */
 export async function createMidtransDonationAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/checkout/donation");
   const config = midtransConfiguration();
   if (!config) redirect(checkoutError("gateway"));
 

@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import Link from "next/link";
 import { ArrowUpRight, Building2, Image as ImageIcon, MapPinned, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -74,12 +75,13 @@ export default async function AdminCampaignDetailPage({ params, searchParams }: 
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow="Donations / Read only"
+        eyebrow="Donations"
         title={campaign.title}
         description={`${campaign.partner} / ${campaign.region}`}
         actionHref="/admin/campaigns"
         actionLabel="Donation list"
       />
+      {usesWhatsAppOperations() ? <Link className="inline-flex min-h-11 items-center rounded-full bg-[#0057e5] px-5 text-sm font-bold text-white" href={`/admin/conservation/campaigns/${campaignId}`}>Edit campaign and evidence ↗</Link> : null}
 
       {savedMessage ? <AdminAlert tone="success">{savedMessage}</AdminAlert> : null}
       {errorMessage ? <AdminAlert tone="error">{errorMessage}</AdminAlert> : null}
@@ -90,7 +92,7 @@ export default async function AdminCampaignDetailPage({ params, searchParams }: 
           <div>
             <h2 className="font-bold text-ocean-900">Partner-owned record</h2>
             <p className="mt-1 text-sm font-semibold leading-6 text-ocean-900/62">
-              Platform admins can monitor this donation and moderate publication, but cannot edit campaign content, funding targets, impact sites, or partner-owned evidence. Use Partner management to manage the organization and its portal access.
+              Review campaign activity and publication here. Use the conservation workspace to manage campaign content, impact targets, and field evidence.
             </p>
             <Link href={`/admin/partners/${campaign.organizationId}`} className="mt-3 inline-flex text-sm font-bold text-coral-700 hover:text-coral-500">
               Manage partner organization →
@@ -106,7 +108,7 @@ export default async function AdminCampaignDetailPage({ params, searchParams }: 
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-coral-700">Publication review</p>
               <h2 className="mt-2 text-xl font-bold text-ocean-900">Review partner submission</h2>
               <p className="mt-1 max-w-2xl text-sm font-semibold leading-6 text-ocean-900/58">
-                Approval only changes publication status. Campaign content, impact planning, funding targets, and evidence remain partner-owned.
+                Approval changes publication status. Use the conservation workspace to update the campaign and its evidence.
               </p>
             </div>
             <AdminStatusBadge value={campaign.status} />

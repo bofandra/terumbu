@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomUUID } from "node:crypto";
 
 import { and, asc, eq, inArray, isNull, lt, or } from "drizzle-orm";
@@ -103,6 +104,7 @@ type CompensationOutcome = "not_found" | "disabled" | "pending" | "in_progress" 
  * uncertain outcome; retain the same refund key and escalate for reconciliation.
  */
 export async function reconcileMidtransCompensation(bookingId: string): Promise<CompensationOutcome> {
+  if (usesWhatsAppOperations()) return "disabled";
   const config = midtransConfiguration();
   if (!config) return "disabled";
   const [candidate] = await db.select({
@@ -247,7 +249,7 @@ export async function reconcileMidtransCompensation(bookingId: string): Promise<
 }
 
 export async function processDueMidtransCompensations() {
-  if (!midtransConfiguration()) return { processed: 0, disabled: true };
+  if (usesWhatsAppOperations() || !midtransConfiguration()) return { processed: 0, disabled: true };
   const dailyCutoff = new Date(Date.now() - 24 * 60 * 60_000);
   const rows = await db.select({ bookingId: paymentOperations.bookingId })
     .from(paymentOperations)

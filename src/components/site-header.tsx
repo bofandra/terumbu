@@ -37,23 +37,29 @@ function levelLabel(heroLevel: number | null) {
 export function SiteHeader({
   user,
   locale = "en",
-  displayCurrency = "USD"
+  displayCurrency = "USD",
+  referenceDesign = false
 }: {
   user?: SiteHeaderUser | null;
   locale?: "en" | "id";
   displayCurrency?: "USD" | "EUR" | "IDR" | "JPY";
+  referenceDesign?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const currentPage = resolveLocalizedPublicPath(pathname)?.path ?? pathname;
+  const landingPage = referenceDesign && (currentPage === "/" || currentPage.startsWith("/expeditions") || currentPage === "/impact-map");
+  const planHref = landingPage && currentPage !== "/" ? (currentPage === "/impact-map" ? localizedSeoPath("/expeditions", locale) : "#contact") : null;
+  const planLabel = locale === "id" ? "Rencanakan perjalanan" : "Plan a trip";
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const labels =
     locale === "id"
       ? {
-          explore: "Jelajahi",
-          support: "Dukung",
-          impact: "Dampak",
-          learn: "Belajar",
+          explore: landingPage ? "Ekspedisi Konservasi" : "Jelajahi",
+          support: landingPage ? "Dukung Kampanye" : "Dukung",
+          impact: landingPage ? "Jejak Dampak" : "Dampak",
+          learn: landingPage ? "Terumbu Academy" : "Belajar",
           dashboard: "Dasbor",
           myImpact: "Dampak Saya",
           settings: "Pengaturan akun",
@@ -62,10 +68,10 @@ export function SiteHeader({
           join: "Gabung"
         }
       : {
-          explore: "Explore",
-          support: "Support",
-          impact: "Impact",
-          learn: "Learn",
+          explore: landingPage ? "Conservation Expeditions" : "Explore",
+          support: landingPage ? "Support Campaigns" : "Support",
+          impact: landingPage ? "Impact Trail" : "Impact",
+          learn: landingPage ? "Terumbu Academy" : "Learn",
           dashboard: "Dashboard",
           myImpact: "My Impact",
           settings: "Account settings",
@@ -113,7 +119,7 @@ export function SiteHeader({
     <header className="public-header sticky top-0 z-50 border-b border-[var(--public-rule)] bg-[#fffefb]/95 text-[var(--public-ink)] backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href={localizedSeoPath("/", locale)} className="inline-flex shrink-0 items-center" aria-label="Terumbu.world">
-          <Image src="/terumbu/terumbu-logo.png" alt="" width={1600} height={321} sizes="(min-width: 640px) 154px, 136px" className="h-auto w-[136px] sm:w-[154px]" />
+          <Image data-header-logo src="/terumbu/terumbu-logo.png" alt="" loading="eager" width={1600} height={321} sizes="(min-width: 640px) 154px, 136px" className="h-auto w-[136px] sm:w-[154px]" />
         </Link>
 
         <nav className="hidden items-center gap-1 xl:flex" aria-label="Main navigation">
@@ -200,6 +206,7 @@ export function SiteHeader({
           ) : (
             <div className="flex items-center gap-1">
               <Link
+                data-header-account
                 href="/login"
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-[var(--public-ink)] transition hover:bg-[var(--public-blue-light)]"
                 aria-label={labels.login}
@@ -208,10 +215,10 @@ export function SiteHeader({
                 {labels.login}
               </Link>
               <Link
-                href="/signup"
+                href={planHref ?? "/signup"}
                 className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--public-blue)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--public-navy)]"
               >
-                {labels.join}
+                {planHref ? <>{planLabel} <span aria-hidden="true">↗</span></> : labels.join}
               </Link>
             </div>
           )}
@@ -220,6 +227,7 @@ export function SiteHeader({
         <button
           type="button"
           aria-label={locale === "id" ? "Buka atau tutup menu" : "Toggle menu"}
+          data-header-toggle
           aria-expanded={isOpen}
           aria-controls="public-mobile-navigation"
           className="flex size-11 items-center justify-center rounded-full border border-[var(--public-rule)] text-[var(--public-navy)] xl:hidden"

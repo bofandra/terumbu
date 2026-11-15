@@ -61,5 +61,6 @@ export async function requestTravelBookingChangeAction(form: FormData) {
 
 export async function decideTravelBookingChangeAction(form: FormData) {
   return execute(form, "bookings", (id, actor) => decideTravelBookingChange(id, String(form.get("changeId") ?? ""),
-    String(form.get("decision") ?? ""), String(form.get("note") ?? ""), String(form.get("reference") ?? ""), actor));
+    String(form.get("decision") ?? ""), String(form.get("note") ?? ""), String(form.get("reference") ?? ""), actor,
+    String(form.get("paymentDate") ?? "")));
 }

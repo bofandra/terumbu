@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 type ButtonTone = "primary" | "secondary" | "ghost" | "light" | "donation" | "editorial";
 
 const toneClasses: Record<ButtonTone, string> = {
-  primary: "rounded-lg bg-kelp-500 text-white shadow-soft hover:bg-kelp-700",
-  secondary: "rounded-lg bg-ocean-900 text-white shadow-soft hover:bg-ocean-700",
+  primary: "rounded-full bg-[#0057e5] text-white shadow-soft hover:bg-[#0a2776]",
+  secondary: "rounded-full bg-ocean-900 text-white shadow-soft hover:bg-ocean-700",
   ghost: "rounded-lg bg-transparent text-ocean-900 hover:bg-ocean-50",
   light: "rounded-lg bg-white text-ocean-900 shadow-soft hover:bg-sand-50",
   donation: "rounded-lg bg-coral-500 text-white shadow-soft hover:bg-coral-700",

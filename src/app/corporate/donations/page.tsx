@@ -1,3 +1,6 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+import { terumbuWhatsApp } from "@/lib/whatsapp";
+import { getPreferredLocale } from "@/lib/user-preferences";
 import { CircleDollarSign, Download, FileCheck2, FolderHeart } from "lucide-react";
 import Link from "next/link";
 
@@ -38,10 +41,11 @@ export default async function CorporateDonationsPage({ searchParams }: Corporate
   const params = await searchParams;
   const user = await requireUser("/corporate/donations");
   const data = await requireCorporateDashboardData(user.id, "/corporate/donations");
-  const roleKeys = await getUserRoles(user.id);
+  const [roleKeys, locale] = await Promise.all([getUserRoles(user.id), getPreferredLocale()]);
+  const whatsapp = usesWhatsAppOperations();
   const canManageCorporate = !roleKeys.includes("admin") && data.capabilities.canManageProjects;
   const canGenerateReport = !roleKeys.includes("admin") && data.capabilities.canGenerateReport;
-  const projectOptions = canManageCorporate ? await getCorporateProjectOptions(user.id, data.program.programId) : [];
+  const projectOptions = canManageCorporate && !whatsapp ? await getCorporateProjectOptions(user.id, data.program.programId) : [];
   const donationReports = data.exports.filter((item) => item.activityScope === "donations");
   const totalDonations = data.contributions.filter((item) => item.status !== "cancelled").reduce((total, item) => total + item.amountValue, 0);
   const supportedProjects = new Set(data.contributions.map((item) => item.campaignId)).size;
@@ -50,7 +54,7 @@ export default async function CorporateDonationsPage({ searchParams }: Corporate
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <header className="border-b border-ocean-900/10 pb-5">
-        <p className="text-sm text-ocean-900/62">Record company donations and view linked field activity.</p>
+        <p className="text-sm text-ocean-900/62">{whatsapp ? "Discuss corporate funding with Terumbu and view linked field activity." : "Record company donations and view linked field activity."}</p>
       </header>
 
       {params?.saved === "project" ? <p className="mt-6 rounded-lg border border-kelp-500/20 bg-kelp-100 px-4 py-3 text-sm font-bold text-kelp-700">Donation saved.</p> : null}
@@ -75,7 +79,14 @@ export default async function CorporateDonationsPage({ searchParams }: Corporate
       </section>
 
       <section className="mt-6 grid gap-6 lg:grid-cols-[360px_1fr]">
-        {canManageCorporate ? (
+        {canManageCorporate && whatsapp ? (
+          <article className="rounded-2xl border border-ocean-900/10 bg-white p-5 shadow-soft">
+            <h2 className="text-xl font-bold">{locale === "id" ? "Pendanaan program" : "Programme funding"}</h2>
+            <a className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#0057e5] px-5 font-bold text-white" href={terumbuWhatsApp("corporate", locale, [data.program.programName])}>
+              {locale === "id" ? "Hubungi Terumbu via WhatsApp" : "Contact Terumbu on WhatsApp"}
+            </a>
+          </article>
+        ) : canManageCorporate ? (
           <article className="rounded-lg border border-ocean-900/10 bg-white p-5 shadow-soft">
             <h2 className="text-xl font-bold tracking-normal text-ocean-900">Add donation</h2>
             <form action={fundCorporateProjectAction} className="mt-5 grid gap-3">

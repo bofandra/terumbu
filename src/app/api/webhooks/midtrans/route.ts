@@ -1,8 +1,10 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
   fetchMidtransTransactionStatus,
   midtransConfiguration,
+  legacyMidtransStatusConfiguration,
   midtransIdrAmount,
   verifyMidtransSignature,
   type MidtransStatusPayload
@@ -16,7 +18,7 @@ import { readBoundedRequestBody, RequestBodyTooLargeError } from "@/lib/read-bou
  * The scheduled reconciliation worker calls the same settlement function.
  */
 export async function POST(request: NextRequest) {
-  const config = midtransConfiguration();
+  const config = usesWhatsAppOperations() ? legacyMidtransStatusConfiguration() : midtransConfiguration();
   if (!config) return NextResponse.json({ error: "Not configured." }, { status: 503 });
   let input: MidtransStatusPayload;
   try {

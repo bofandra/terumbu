@@ -3,8 +3,9 @@ import Link from "next/link";
 
 import type { SupportedLocale } from "@/lib/user-preferences";
 import { localizedSeoPath, publicLocaleHref } from "@/lib/public-locale-routing";
+import { terumbuWhatsApp } from "@/lib/whatsapp";
 
-export function SiteFooter({ locale = "en" }: { locale?: SupportedLocale }) {
+export function SiteFooter({ locale = "en", referenceDesign = false }: { locale?: SupportedLocale; referenceDesign?: boolean }) {
   const labels =
     locale === "id"
       ? {
@@ -49,6 +50,43 @@ export function SiteFooter({ locale = "en" }: { locale?: SupportedLocale }) {
           fieldEvidence: "Field evidence",
           transparency: "Financial transparency"
         };
+
+  if (referenceDesign) {
+    const id = locale === "id";
+    const sections = [
+      { title: "Platform", links: [
+        { href: localizedSeoPath("/expeditions", locale), label: id ? "Ekspedisi Konservasi" : "Conservation Expeditions" },
+        { href: "/campaigns", label: id ? "Dukung Kampanye" : "Support Campaigns" },
+        { href: localizedSeoPath("/impact-map", locale), label: id ? "Jejak Dampak" : "Impact Map" },
+        { href: "/academy", label: "Terumbu Academy" }
+      ] },
+      { title: id ? "Tentang Kami" : "About Us", links: [
+        { href: "/signup", label: id ? "Gabung Terumbu" : "Join Terumbu" },
+        { href: terumbuWhatsApp("corporate", locale), label: id ? "Bisnis & Korporasi" : "Business & Corporate" },
+        { href: "/about#partners", label: id ? "Mitra Kami" : "Our Partners" },
+        { href: "/privacy", label: id ? "Kebijakan Privasi & Transparansi" : "Privacy & Transparency" }
+      ] }
+    ];
+    return (
+      <footer className="public-footer reference-footer bg-[var(--public-navy)] text-white" id="footer">
+        <div className="reference-footer-shell reference-footer-grid">
+          <div className="reference-footer-brand">
+            <Link href={localizedSeoPath("/", locale)} aria-label="Terumbu.eco">
+              <Image src="/terumbu/terumbu-logo.png" alt="" width={1600} height={321} sizes="198px" />
+            </Link>
+            <p>{labels.description}</p>
+          </div>
+          {sections.map((section) => (
+            <nav key={section.title} aria-label={section.title}>
+              <p>{section.title}</p>
+              {section.links.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
+            </nav>
+          ))}
+        </div>
+        <div className="reference-footer-shell reference-footer-bottom">© {new Date().getUTCFullYear()} Terumbu Lestari Nusantara</div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="public-footer bg-[var(--public-navy)] text-white">

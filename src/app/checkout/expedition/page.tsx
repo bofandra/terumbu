@@ -1,3 +1,5 @@
+import { WhatsAppCheckout } from "@/components/whatsapp-checkout";
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomBytes } from "node:crypto";
 
 import { AnalyticsEvent } from "@/components/analytics-event";
@@ -6,7 +8,8 @@ import { getSessionUser } from "@/lib/auth";
 import { secondaryPriceLabel } from "@/lib/currency-display";
 import { bookExpeditionAction, bookMidtransExpeditionAction } from "@/lib/checkout-actions";
 import { midtransExpeditionEnabled } from "@/lib/midtrans-expedition";
-import { getExpeditionCheckoutOptions, getUserCorporateAttributionOptions } from "@/lib/queries";
+import { isTravelId } from "@/lib/expedition-travel";
+import { getExpeditionCheckoutOptions, getExpeditionDetail, getUserCorporateAttributionOptions } from "@/lib/queries";
 import { getPreferredDisplayCurrency, getPreferredLocale, localeTag } from "@/lib/user-preferences";
 import { formatCurrency } from "@/lib/utils";
 
@@ -36,11 +39,23 @@ export default async function ExpeditionCheckoutPage({ searchParams }: Expeditio
     getPreferredLocale()
   ]);
   const localeName = localeTag(locale);
-  const corporateOptions = user ? await getUserCorporateAttributionOptions(user.id) : [];
   const filteredOptions = params?.expedition ? options.filter((option) => option.expeditionSlug === params.expedition) : options;
   const visibleOptions = filteredOptions.length > 0 ? filteredOptions : options;
   const selectedDeparture = params?.departure ?? visibleOptions[0]?.departureId;
   const selectedOption = visibleOptions.find((option) => option.departureId === selectedDeparture) ?? visibleOptions[0] ?? null;
+  if (usesWhatsAppOperations()) {
+    const choice = options.find((option) => option.departureId === params?.departure &&
+      (!params?.expedition || option.expeditionSlug === params.expedition));
+    const contextTrip = !choice && params?.expedition ? await getExpeditionDetail(params.expedition) : null;
+    const participantCount = Number(params?.participants);
+    return <WhatsAppCheckout topic="expedition" locale={locale} context={[
+      choice?.expeditionTitle ?? contextTrip?.title,
+      choice?.startsAt.toLocaleDateString(localeName, { dateStyle: "long", timeZone: "Asia/Jakarta" }),
+      Number.isInteger(participantCount) && participantCount >= 1 && participantCount <= 12 ? `${participantCount} ${locale === "id" ? "peserta" : "travelers"}` : null,
+      params?.requestId && isTravelId(params.requestId) ? `${locale === "id" ? "Referensi permintaan" : "Request reference"} ${params.requestId}` : null
+    ]} />;
+  }
+  const corporateOptions = user ? await getUserCorporateAttributionOptions(user.id) : [];
   const midtransAvailable = midtransExpeditionEnabled() && visibleOptions.some((option) => option.currency.toUpperCase() === "IDR");
   const selectedParticipants = Math.max(1, Math.min(12, Number(params?.participants ?? 1) || 1));
   const idempotencyKey = `expedition-${randomBytes(12).toString("hex")}`;

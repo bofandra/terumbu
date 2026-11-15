@@ -325,13 +325,12 @@ function campaignBackedExpeditionImpactTargets({
 }
 
 export async function getImpactStats(): Promise<ImpactStatData[]> {
-  const [donationSummary] = await db
-    .select({
-      total: sql<string>`coalesce(sum(${donations.amount}), 0)`,
-      donors: sql<number>`count(${donations.id})`
-    })
+  const donationTotals = await db
+    .select({ currency: donations.currency, total: sql<string>`sum(${donations.amount})` })
     .from(donations)
-    .where(eq(donations.status, "paid"));
+    .where(eq(donations.status, "paid"))
+    .groupBy(donations.currency)
+    .orderBy(asc(donations.currency));
 
   const batchUnits = await db
     .select({
@@ -371,7 +370,7 @@ export async function getImpactStats(): Promise<ImpactStatData[]> {
     { label: "Mangroves reported planted", value: formatCompact(unitsByKind(batchUnits, "seedlings")), tone: "kelp" },
     { label: "Mangroves field verified", value: formatCompact(unitsByKind(verifiedBatchUnits, "seedlings")), tone: "ocean" },
     { label: "Ocean heroes", value: formatCompact(heroSummary?.total ?? 0), tone: "ocean" },
-    { label: "Raised for conservation", value: formatCurrency(toNumber(donationSummary?.total)), tone: "sand" }
+    { label: "Raised for conservation", value: donationTotals.map((row) => formatCurrency(toNumber(row.total), row.currency)).join(" · ") || formatCurrency(0), tone: "sand" }
   ];
 }
 

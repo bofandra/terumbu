@@ -1,3 +1,5 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+import { queueLegacyProviderNotice } from "@/lib/external-payment-records";
 import { and, eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -35,7 +37,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid demo webhook payload." }, { status: 400 });
   }
 
-  if (!payload?.providerReference || !payload.status) {
+  if (!payload?.providerReference || !payload.status || !["paid", "failed", "expired", "refunded"].includes(payload.status)) {
     return NextResponse.json({ error: "Invalid demo webhook payload." }, { status: 400 });
   }
 
@@ -45,7 +47,8 @@ export async function POST(request: NextRequest) {
 
   const [donationTransaction] = await db
     .select({
-      donationId: paymentTransactions.donationId
+      donationId: paymentTransactions.donationId,
+      status: paymentTransactions.status
     })
     .from(paymentTransactions)
     .where(and(eq(paymentTransactions.provider, "demo_gateway"), eq(paymentTransactions.providerReference, providerReference)))
@@ -53,6 +56,12 @@ export async function POST(request: NextRequest) {
 
   if (donationTransaction?.donationId) {
     const donationId = donationTransaction.donationId;
+
+    if (usesWhatsAppOperations()) {
+      await queueLegacyProviderNotice({ provider: "demo_gateway", reference: providerReference,
+        observedStatus: status, currentStatus: donationTransaction.status, donationId: donationTransaction.donationId });
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
 
     await db.transaction(async (tx) => {
       await transitionDonationPayment(tx as unknown as typeof db, {
@@ -70,13 +79,20 @@ export async function POST(request: NextRequest) {
 
   const [bookingTransaction] = await db
     .select({
-      bookingId: expeditionBookingPayments.bookingId
+      bookingId: expeditionBookingPayments.bookingId,
+      status: expeditionBookingPayments.status
     })
     .from(expeditionBookingPayments)
     .where(and(eq(expeditionBookingPayments.provider, "demo_gateway"), eq(expeditionBookingPayments.providerReference, providerReference)))
     .limit(1);
 
   if (bookingTransaction) {
+    if (usesWhatsAppOperations()) {
+      await queueLegacyProviderNotice({ provider: "demo_gateway", reference: providerReference,
+        observedStatus: status, currentStatus: bookingTransaction.status, bookingId: bookingTransaction.bookingId });
+      return NextResponse.json({ ok: true, manualReview: true });
+    }
+
     await db.transaction(async (tx) => {
       await transitionExpeditionBookingPayment(tx as unknown as typeof db, {
         bookingId: bookingTransaction.bookingId,

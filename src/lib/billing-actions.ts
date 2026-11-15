@@ -1,5 +1,6 @@
 "use server";
 
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomBytes } from "node:crypto";
 
 import { and, eq, inArray } from "drizzle-orm";
@@ -41,6 +42,7 @@ function redirectToDashboardDonations() {
 }
 
 export async function createPaymentMethodAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/dashboard/donations");
   const user = await requireUser("/dashboard/donations");
   const label = String(formData.get("label") ?? "").trim() || "Demo payment method";
   const brand = String(formData.get("brand") ?? "").trim() || "Demo Card";
@@ -230,6 +232,7 @@ export async function cancelSubscriptionAction(formData: FormData) {
 }
 
 export async function updateSubscriptionPaymentMethodAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/dashboard/donations");
   const user = await requireUser("/dashboard/donations");
   const subscriptionId = String(formData.get("subscriptionId") ?? "");
   const paymentMethodId = String(formData.get("paymentMethodId") ?? "");
@@ -296,6 +299,7 @@ export async function updateSubscriptionPaymentMethodAction(formData: FormData) 
 }
 
 export async function retryDonationPaymentAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/checkout/donation");
   const user = await requireUser("/dashboard/donations");
   const donationId = String(formData.get("donationId") ?? "");
   const providerReference = randomReference("MANUAL-RECHECK-DONATION");
@@ -399,6 +403,7 @@ export async function requestDonationRefundAction(formData: FormData) {
 }
 
 export async function retryExpeditionPaymentAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/checkout/expedition");
   const user = await requireUser("/dashboard/expeditions");
   const bookingId = String(formData.get("bookingId") ?? "");
   const providerReference = randomReference("MANUAL-RECHECK-EXPEDITION");

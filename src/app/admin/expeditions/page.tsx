@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import Link from "next/link";
 import { ArrowUpDown, ArrowUpRight, CalendarDays, CalendarPlus, MessageSquareText, ShipWheel, Users } from "lucide-react";
 
@@ -229,8 +230,9 @@ export default async function AdminExpeditionsPage({ searchParams }: AdminExpedi
       <AdminPageHeader
         eyebrow="Expeditions"
         title="Expeditions"
-        description="Read-only monitoring for partner-owned expeditions, departures, bookings, requests, and reviews."
+        description="Review expeditions, departure availability, bookings, requests, and publication status."
       />
+      {usesWhatsAppOperations() ? <Link className="inline-flex min-h-11 items-center rounded-full bg-[#0057e5] px-5 text-sm font-bold text-white" href={"/admin/conservation/expeditions"}>Manage expeditions ↗</Link> : null}
       <AdminDomainNav items={adminExpeditionNavItems} active={pathname} />
 
       {savedMessage ? <AdminAlert tone="success">{savedMessage}</AdminAlert> : null}

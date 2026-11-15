@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { and, asc, eq, inArray, lte } from "drizzle-orm";
 
 import { db } from "@/db/client";
@@ -50,6 +51,7 @@ export async function processDueDonationSubscriptions(input: {
   const now = input.now ?? new Date();
   const limit = Math.max(1, Math.min(100, input.limit ?? 25));
   const summary = emptyMonthlyBillingRunSummary();
+  if (usesWhatsAppOperations()) return summary;
 
   const subscriptionRows = await database
     .select({

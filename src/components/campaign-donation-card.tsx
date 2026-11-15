@@ -1,5 +1,7 @@
 "use client";
 
+import { terumbuWhatsApp } from "@/lib/whatsapp";
+
 import { Bookmark, CheckCircle2, HeartHandshake, LockKeyhole, Share2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -14,6 +16,7 @@ type DonationMode = "one-time" | "coral";
 type ShareStatus = "idle" | "copied" | "shared" | "error";
 
 type CampaignDonationCardProps = {
+  whatsappTitle?: string;
   campaignSlug: string;
   raisedLabel: string;
   progress: number;
@@ -138,6 +141,7 @@ async function writeTextToClipboard(value: string) {
 
 export function CampaignDonationCard({
   campaignSlug,
+  whatsappTitle,
   raisedLabel,
   progress,
   impactUnit,
@@ -165,7 +169,7 @@ export function CampaignDonationCard({
           customAmount: "Nominal khusus",
           customPlaceholder: "Masukkan nominal lain",
           preview: "Masukkan nominal untuk melihat perkiraan dampak.",
-          continue: "Lanjut ke Donasi",
+          continue: whatsappTitle ? "Donasi via WhatsApp" : "Lanjut ke Donasi",
           minimum: "Minimum",
           saved: "Tersimpan",
           save: "Simpan Kampanye",
@@ -195,7 +199,7 @@ export function CampaignDonationCard({
           customAmount: "Custom Amount",
           customPlaceholder: "Enter another amount",
           preview: "Enter an amount to preview your impact.",
-          continue: "Continue to Donation",
+          continue: whatsappTitle ? "Donate on WhatsApp" : "Continue to Donation",
           minimum: "Minimum",
           saved: "Saved",
           save: "Save Campaign",
@@ -229,7 +233,9 @@ export function CampaignDonationCard({
   const customValue = Number(customAmount.replace(/[^0-9.]/g, ""));
   const amount = isCustomAmountSelected ? customValue : selectedAmount;
   const hasValidDonationAmount = amount >= minimumAmount;
-  const href = checkoutHref(campaignSlug, mode, amount);
+  const href = whatsappTitle
+    ? terumbuWhatsApp(mode === "coral" ? "adoption" : "donation", locale, [whatsappTitle, amount > 0 ? `${currency} ${amount}` : null])
+    : checkoutHref(campaignSlug, mode, amount);
   const previewImpact = calculateDonationImpact({
     amount: selectedAmount,
     currency,

@@ -1,3 +1,5 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+import { queueLegacyProviderNotice } from "@/lib/external-payment-records";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
@@ -41,6 +43,20 @@ export async function applyVerifiedMidtransStatus(
   const type = expeditionPayment?.bookingId ? "expedition" : "donation";
   const status = midtransPaymentState(current);
   if (!status) return { type, status: "manual_review" };
+
+  if (usesWhatsAppOperations()) {
+    const [entry] = expeditionPayment?.bookingId
+      ? await db.select({ amount: expeditionBookings.totalAmount, currency: expeditionBookings.currency, status: expeditionBookings.paymentStatus })
+        .from(expeditionBookings).where(eq(expeditionBookings.id, expeditionPayment.bookingId)).limit(1)
+      : await db.select({ amount: donations.amount, currency: donations.currency, status: donations.status })
+        .from(donations).where(eq(donations.id, payment!.donationId!)).limit(1);
+    if (!entry || entry.currency !== "IDR" || Number(entry.amount) !== amount) return { type, status: "mismatch" };
+    await queueLegacyProviderNotice({
+      provider: "midtrans", reference: orderId, bookingId: expeditionPayment?.bookingId, donationId: payment?.donationId,
+      amount, currency: entry.currency, currentStatus: entry.status, observedStatus: status
+    });
+    return { type, status: status === entry.status ? "unchanged" : "manual_review" };
+  }
 
   if (expeditionPayment?.bookingId) {
     const bookingId = expeditionPayment.bookingId;

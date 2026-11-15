@@ -1,3 +1,6 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+import { getPreferredLocale } from "@/lib/user-preferences";
+import { terumbuWhatsApp } from "@/lib/whatsapp";
 import Link from "next/link";
 
 import { ExpeditionShareButtons } from "@/components/expedition-share-buttons";
@@ -22,7 +25,7 @@ type CheckoutSuccessPageProps = {
 };
 
 export default async function CheckoutSuccessPage({ searchParams }: CheckoutSuccessPageProps) {
-  const [params, sessionUser] = await Promise.all([searchParams, getSessionUser()]);
+  const [params, sessionUser, locale] = await Promise.all([searchParams, getSessionUser(), getPreferredLocale()]);
   const shareReferralCode = sessionUser ? referralCodeForUser(sessionUser.id) : null;
   const midtransFlow = params?.method === "midtrans" && (params?.type === "donation" || params?.type === "expedition");
   const failed = !midtransFlow && params?.status === "failed";
@@ -59,6 +62,14 @@ export default async function CheckoutSuccessPage({ searchParams }: CheckoutSucc
         </Link>
         <h1 className="mt-8 text-3xl font-bold tracking-normal text-ocean-900">{title}</h1>
         <p className="mt-3 text-ocean-900/68">{body}</p>
+        {usesWhatsAppOperations() && (failed || pending || midtransPending) ? (
+          <div className="mt-4 rounded-xl bg-ocean-50 p-4">
+            <p>{locale === "id" ? "Admin Terumbu akan mencocokkan pembayaran lama. Jika sudah membayar, hubungi kami sebelum melakukan transfer lain." : "Terumbu will reconcile your original payment. If you already paid, contact us before sending another transfer."}</p>
+            <a className="mt-3 inline-flex font-bold text-ocean-700 underline" href={terumbuWhatsApp(isExpedition ? "expedition" : "donation", locale)}>
+              {locale === "id" ? "Hubungi Terumbu via WhatsApp" : "Contact Terumbu on WhatsApp"}
+            </a>
+          </div>
+        ) : null}
         {midtransFlow && params?.id ? (
           <MidtransPaymentStatus type={params.type as "donation" | "expedition"} checkoutId={params.id} />
         ) : null}

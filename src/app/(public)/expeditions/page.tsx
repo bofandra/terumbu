@@ -1,3 +1,5 @@
+import { ExpeditionsView } from "@/components/reference-design/expeditions-view";
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { ArrowUpRight, Compass, Leaf, Search, ShieldCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -77,6 +79,11 @@ export default async function ExpeditionsPage({ searchParams }: ExpeditionsPageP
       }))
     }
   };
+
+  if (usesWhatsAppOperations()) return <>
+    <JsonLd data={structuredData} />
+    <ExpeditionsView locale={locale} currency={displayCurrency} filters={filters} results={expeditions} total={total} />
+  </>;
 
   return (
     <>

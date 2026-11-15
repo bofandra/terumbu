@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
@@ -53,6 +54,9 @@ export async function GET(
     const roles = await getUserRoles(user.id);
     const isAdmin = roles.includes("admin");
 
+    if (!isAdmin && usesWhatsAppOperations()) {
+      return Response.json({ error: "Forbidden." }, { status: 403 });
+    }
     if (!isAdmin) {
       const [membership] = await db
         .select({ id: organizationUsers.id })

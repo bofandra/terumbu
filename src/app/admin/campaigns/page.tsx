@@ -1,3 +1,4 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import Link from "next/link";
 import { ArrowUpDown, Eye } from "lucide-react";
 
@@ -218,8 +219,9 @@ export default async function AdminProjectsPage({ searchParams }: AdminProjectsP
       <AdminPageHeader
         eyebrow="Donations"
         title="Donations"
-        description="Monitor partner-owned donation campaigns. Partners manage content; Platform Admin only reviews publication state and platform governance."
+        description="Review campaign performance, public evidence and publication status."
       />
+      {usesWhatsAppOperations() ? <Link className="inline-flex min-h-11 items-center rounded-full bg-[#0057e5] px-5 text-sm font-bold text-white" href={"/admin/conservation/campaigns"}>Manage campaigns ↗</Link> : null}
       <AdminDomainNav items={adminDonationNavItems} active={pathname} />
 
       {savedMessage ? <AdminAlert tone="success">{savedMessage}</AdminAlert> : null}

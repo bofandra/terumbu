@@ -1,5 +1,6 @@
 "use server";
 
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { randomBytes } from "node:crypto";
 
 import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
@@ -64,7 +65,7 @@ import {
   normalizePartnerCampaignStatus,
   partnerCampaignStatuses
 } from "@/lib/campaign-content";
-import { requirePartnerRole, requireRole, safeRedirectPath } from "@/lib/auth";
+import { requireConservationOperator, requireRole, safeRedirectPath } from "@/lib/auth";
 import {
   destinationArrivalHubTypes,
   destinationConservationFocusOptions,
@@ -2212,7 +2213,7 @@ export async function removeOrganizationUserAction(formData: FormData) {
 }
 
 export async function createPartnerCampaignAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner");
+  const user = await requireConservationOperator("/partner");
   const roleKeys = await getPortalUserRoles(user.id);
   const isAdmin = roleKeys.includes("admin");
   const organizationId = formText(formData, "organizationId");
@@ -2407,7 +2408,7 @@ export async function createPartnerCampaignAction(formData: FormData) {
 }
 
 export async function updatePartnerCampaignAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner");
+  const user = await requireConservationOperator("/partner");
   const roleKeys = await getPortalUserRoles(user.id);
   const isAdmin = roleKeys.includes("admin");
   const campaignId = formText(formData, "campaignId");
@@ -2666,7 +2667,7 @@ export async function updatePartnerCampaignAction(formData: FormData) {
 }
 
 export async function createPartnerImpactSiteAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner");
+  const user = await requireConservationOperator("/partner");
   const values = impactSiteFormValues(formData, true, (code) => redirectPartnerError(formData, "/partner/impact-sites", code));
   const campaignId = values.campaignId;
 
@@ -2711,7 +2712,7 @@ export async function createPartnerImpactSiteAction(formData: FormData) {
 }
 
 export async function updatePartnerImpactSiteAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner");
+  const user = await requireConservationOperator("/partner");
   const impactSiteId = formText(formData, "impactSiteId");
   const values = impactSiteFormValues(formData, true, (code) => redirectPartnerError(formData, "/partner/impact-sites", code));
   const campaignId = values.campaignId;
@@ -2765,7 +2766,7 @@ export async function updatePartnerImpactSiteAction(formData: FormData) {
 }
 
 export async function deletePartnerImpactSiteAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner");
+  const user = await requireConservationOperator("/partner");
   const impactSiteId = formText(formData, "impactSiteId");
   const campaignId = formText(formData, "campaignId");
   const confirmed = formData.get("confirmDelete") === "delete";
@@ -2813,7 +2814,7 @@ export async function deletePartnerImpactSiteAction(formData: FormData) {
 }
 
 export async function deletePartnerCampaignAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner");
+  const user = await requireConservationOperator("/partner");
   const campaignId = formText(formData, "campaignId");
   const confirmed = formData.get("confirmDelete") === "delete";
 
@@ -2850,7 +2851,7 @@ export async function deletePartnerCampaignAction(formData: FormData) {
 
 export async function upsertCampaignMediaItemAction(formData: FormData) {
   const fallbackPath = campaignContentReturnPath(formData, "/partner/campaigns");
-  const user = await requirePartnerRole( fallbackPath);
+  const user = await requireConservationOperator(fallbackPath);
   const mediaItemId = formText(formData, "mediaItemId");
   const campaignIdFromForm = formText(formData, "campaignId");
   const title = formText(formData, "title");
@@ -2935,7 +2936,7 @@ export async function upsertCampaignMediaItemAction(formData: FormData) {
 
 export async function deleteCampaignMediaItemAction(formData: FormData) {
   const fallbackPath = campaignContentReturnPath(formData, "/partner/campaigns");
-  const user = await requirePartnerRole( fallbackPath);
+  const user = await requireConservationOperator(fallbackPath);
   const mediaItemId = formText(formData, "mediaItemId");
   const confirmed = formData.get("confirmDelete") === "delete";
 
@@ -2968,7 +2969,7 @@ export async function deleteCampaignMediaItemAction(formData: FormData) {
 
 export async function upsertCampaignBudgetLineItemAction(formData: FormData) {
   const fallbackPath = campaignContentReturnPath(formData, "/partner/campaigns");
-  const user = await requirePartnerRole( fallbackPath);
+  const user = await requireConservationOperator(fallbackPath);
   const budgetLineItemId = formText(formData, "budgetLineItemId");
   const campaignIdFromForm = formText(formData, "campaignId");
   const categoryInput = formText(formData, "category");
@@ -3048,7 +3049,7 @@ export async function upsertCampaignBudgetLineItemAction(formData: FormData) {
 
 export async function deleteCampaignBudgetLineItemAction(formData: FormData) {
   const fallbackPath = campaignContentReturnPath(formData, "/partner/campaigns");
-  const user = await requirePartnerRole( fallbackPath);
+  const user = await requireConservationOperator(fallbackPath);
   const budgetLineItemId = formText(formData, "budgetLineItemId");
   const confirmed = formData.get("confirmDelete") === "delete";
 
@@ -3081,7 +3082,7 @@ export async function deleteCampaignBudgetLineItemAction(formData: FormData) {
 
 export async function upsertCampaignTimelinePhaseAction(formData: FormData) {
   const fallbackPath = campaignContentReturnPath(formData, "/partner/campaigns");
-  const user = await requirePartnerRole( fallbackPath);
+  const user = await requireConservationOperator(fallbackPath);
   const timelinePhaseId = formText(formData, "timelinePhaseId");
   const campaignIdFromForm = formText(formData, "campaignId");
   const title = formText(formData, "title");
@@ -3165,7 +3166,7 @@ export async function upsertCampaignTimelinePhaseAction(formData: FormData) {
 
 export async function deleteCampaignTimelinePhaseAction(formData: FormData) {
   const fallbackPath = campaignContentReturnPath(formData, "/partner/campaigns");
-  const user = await requirePartnerRole( fallbackPath);
+  const user = await requireConservationOperator(fallbackPath);
   const timelinePhaseId = formText(formData, "timelinePhaseId");
   const confirmed = formData.get("confirmDelete") === "delete";
 
@@ -3198,7 +3199,7 @@ export async function deleteCampaignTimelinePhaseAction(formData: FormData) {
 
 export async function upsertOrganizationTeamMemberAction(formData: FormData) {
   const fallbackPath = campaignContentReturnPath(formData, "/partner/campaigns");
-  const user = await requirePartnerRole( fallbackPath);
+  const user = await requireConservationOperator(fallbackPath);
   const teamMemberId = formText(formData, "teamMemberId");
   const organizationIdFromForm = formText(formData, "organizationId");
   const name = formText(formData, "name");
@@ -3285,7 +3286,7 @@ export async function upsertOrganizationTeamMemberAction(formData: FormData) {
 
 export async function deleteOrganizationTeamMemberAction(formData: FormData) {
   const fallbackPath = campaignContentReturnPath(formData, "/partner/campaigns");
-  const user = await requirePartnerRole( fallbackPath);
+  const user = await requireConservationOperator(fallbackPath);
   const teamMemberId = formText(formData, "teamMemberId");
   const confirmed = formData.get("confirmDelete") === "delete";
 
@@ -3474,7 +3475,7 @@ export async function cancelExpeditionDepartureAction(formData: FormData) {
 }
 
 export async function updatePartnerExpeditionAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner/expeditions");
+  const user = await requireConservationOperator("/partner/expeditions");
   const expeditionId = formText(formData, "expeditionId");
   const title = formText(formData, "title");
   const slug = slugifyExpedition(formText(formData, "slug") || title);
@@ -3758,7 +3759,7 @@ export async function updateExpeditionPublicationStatusAction(formData: FormData
 }
 
 export async function createPartnerExpeditionAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner/expeditions");
+  const user = await requireConservationOperator("/partner/expeditions");
   const title = formText(formData, "title");
   const slug = slugifyExpedition(formText(formData, "slug") || title);
   const destinationId = formText(formData, "destinationId");
@@ -3885,7 +3886,7 @@ export async function createPartnerExpeditionAction(formData: FormData) {
 }
 
 export async function createPartnerExpeditionDepartureAction(formData: FormData) {
-  const user = await requirePartnerRole( "/partner/expeditions");
+  const user = await requireConservationOperator("/partner/expeditions");
   const expeditionId = formText(formData, "expeditionId");
   const startsAt = parseDateTime(formData.get("startsAt"));
   const endsAt = parseDateTime(formData.get("endsAt"));
@@ -3934,7 +3935,7 @@ export async function createPartnerExpeditionDepartureAction(formData: FormData)
 }
 
 export async function updatePartnerExpeditionDepartureAction(formData: FormData) {
-  const user = await requirePartnerRole("/partner/expeditions");
+  const user = await requireConservationOperator("/partner/expeditions");
   const departureId = formText(formData, "departureId");
   const startsAt = parseDateTime(formData.get("startsAt"));
   const endsAt = parseDateTime(formData.get("endsAt"));
@@ -4127,7 +4128,7 @@ export async function updatePartnerExpeditionDepartureAction(formData: FormData)
 }
 
 export async function completePartnerExpeditionBookingAction(formData: FormData) {
-  const user = await requirePartnerRole("/partner/expeditions");
+  const user = await requireConservationOperator("/partner/expeditions");
   const bookingId = formText(formData, "bookingId");
 
   if (!bookingId) {
@@ -4233,7 +4234,7 @@ export async function updateAdminCampaignAction(formData: FormData) {
 }
 
 export async function createRestorationBatchAction(formData: FormData) {
-  const user = await requirePartnerRole("/partner/impact-sites");
+  const user = await requireConservationOperator("/partner/impact-sites");
   const impactSiteId = formText(formData, "impactSiteId");
   const title = formText(formData, "title");
   const plannedAtValue = formText(formData, "plannedAt");
@@ -4257,7 +4258,7 @@ export async function createRestorationBatchAction(formData: FormData) {
 }
 
 export async function allocateSponsorshipToRestorationBatchAction(formData: FormData) {
-  const user = await requirePartnerRole("/partner/impact-sites");
+  const user = await requireConservationOperator("/partner/impact-sites");
   const batchId = formText(formData, "batchId");
   const sponsoredEcosystemId = formText(formData, "sponsoredEcosystemId");
   const unitCount = Number(formText(formData, "unitCount"));
@@ -4302,7 +4303,7 @@ export async function allocateSponsorshipToRestorationBatchAction(formData: Form
 }
 
 export async function transitionRestorationBatchAction(formData: FormData) {
-  const user = await requirePartnerRole("/partner/impact-sites");
+  const user = await requireConservationOperator("/partner/impact-sites");
   const batchId = formText(formData, "batchId");
   const nextStatus = normalizeRestorationBatchStatus(formText(formData, "status"));
   const fallbackPath = safeRedirectPath(formText(formData, "returnTo"), "/partner/impact-sites");
@@ -4341,7 +4342,7 @@ export async function transitionRestorationBatchAction(formData: FormData) {
 }
 
 export async function transitionSponsoredEcosystemAction(formData: FormData) {
-  const user = await requirePartnerRole("/partner/impact-sites");
+  const user = await requireConservationOperator("/partner/impact-sites");
   const ecosystemId = formText(formData, "ecosystemId");
   const nextStatus = normalizeSponsoredEcosystemOperationalStatus(formText(formData, "status"));
   const reason = formText(formData, "reason");
@@ -4487,7 +4488,7 @@ async function notifyPartnerOrganizationReview(input: {
   template: string;
   payload: Record<string, unknown>;
 }) {
-  if (!input.organizationId) {
+  if (usesWhatsAppOperations() || !input.organizationId) {
     return;
   }
 
@@ -4643,7 +4644,7 @@ export async function updateOrganizationVerificationAction(formData: FormData) {
 }
 
 export async function createCampaignActivityAction(formData: FormData) {
-  const user = await requirePartnerRole("/partner");
+  const user = await requireConservationOperator("/partner");
   const campaignId = formText(formData, "campaignId");
   const title = formText(formData, "title");
   const body = formText(formData, "body");
@@ -4791,7 +4792,7 @@ export async function createCampaignActivityAction(formData: FormData) {
           metadata: {
             activityCode: generatedActivityCode,
             observation: body || null,
-            submittedFrom: "partner_activity",
+            submittedFrom: usesWhatsAppOperations() ? "platform_admin" : "partner_activity",
             storageObjectKey: evidenceUpload.objectKey ?? null,
             storageContentType: evidenceUpload.contentType ?? null,
             ...(financeCategory && financeSpendAmount
@@ -4817,7 +4818,7 @@ export async function createCampaignActivityAction(formData: FormData) {
         metadata: {
           activityCode: generatedActivityCode,
           evidenceCode: generatedEvidenceCode,
-          submittedFrom: "partner_activity"
+          submittedFrom: usesWhatsAppOperations() ? "platform_admin" : "partner_activity"
         }
       });
     }
@@ -4841,7 +4842,7 @@ export async function createCampaignActivityAction(formData: FormData) {
       metadata: {
         activityUse: hasExplicitActivityUse ? activityUse : shouldSubmitEvidence ? "update_and_evidence" : "public_update",
         evidenceCode: generatedEvidenceCode,
-        submittedFrom: "partner_portal",
+        submittedFrom: usesWhatsAppOperations() ? "platform_admin" : "partner_portal",
         storageObjectKey: activityUpload.objectKey ?? null,
         storageContentType: activityUpload.contentType ?? null,
         publicStorageObjectKey: publicUpload.objectKey ?? null,
@@ -4883,7 +4884,7 @@ export async function submitEvidenceAction(formData: FormData) {
 }
 
 export async function reviseEvidenceAction(formData: FormData) {
-  const user = await requirePartnerRole("/partner/activity");
+  const user = await requireConservationOperator("/partner/activity");
   const evidenceId = formText(formData, "evidenceId");
   const title = formText(formData, "title");
   const body = formText(formData, "body");
@@ -5366,6 +5367,7 @@ export async function reconcileDonationAction(formData: FormData) {
 }
 
 export async function runMonthlyBillingAction(formData: FormData) {
+  if (usesWhatsAppOperations()) redirect("/admin/payments");
   const user = await requireRole(["admin"], "/admin");
   const limit = parsePositiveInteger(formData.get("limit")) ?? 25;
   const now = new Date();

@@ -34,6 +34,12 @@ export function midtransConfiguration(env: Record<string, string | undefined> = 
   return { serverKey, mode };
 }
 
+export function legacyMidtransStatusConfiguration(env: Record<string, string | undefined> = process.env): MidtransConfiguration | null {
+  const serverKey = env.MIDTRANS_SERVER_KEY?.trim();
+  const mode = env.MIDTRANS_ENV || "sandbox";
+  return serverKey && (mode === "sandbox" || mode === "production") ? { serverKey, mode } : null;
+}
+
 export function midtransSnapOrigin(config: MidtransConfiguration) {
   return config.mode === "production" ? "https://app.midtrans.com" : "https://app.sandbox.midtrans.com";
 }

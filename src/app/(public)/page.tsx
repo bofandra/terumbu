@@ -1,3 +1,5 @@
+import { HomeView } from "@/components/reference-design/home-view";
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -97,6 +99,10 @@ export default async function HomePage() {
     getHomepageReviewSummary(),
     getHomepagePartners()
   ]);
+  if (usesWhatsAppOperations()) {
+    return <HomeView locale={locale} currency={displayCurrency} stats={stats} trips={expeditions} campaigns={campaigns}
+      sites={impactSites} fieldUpdate={fieldUpdate} passport={passport} partners={partners} />;
+  }
   const messages = t(locale);
   const localeName = localeTag(locale);
   const journey = [

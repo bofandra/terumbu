@@ -1,3 +1,5 @@
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
+import { terumbuWhatsApp } from "@/lib/whatsapp";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, BookmarkX, CalendarDays, CheckCircle2, Heart, MapPin, RefreshCw, ShieldCheck, Star } from "lucide-react";
@@ -523,6 +525,11 @@ export default async function DashboardExpeditionsPage({ searchParams }: Dashboa
                   />
                   {booking.canCancelBooking ? (
                     <>
+                      {usesWhatsAppOperations() ? (
+                        <a className="inline-flex min-h-9 items-center rounded-full border border-ocean-900/15 px-3 text-xs font-bold text-ocean-900" href={terumbuWhatsApp("expedition", locale, [booking.expeditionTitle, booking.bookingCode])}>
+                          {isIndonesian ? "Cek via WhatsApp" : "Check on WhatsApp"}
+                        </a>
+                      ) : (
                       <form action={retryExpeditionPaymentAction}>
                         <input type="hidden" name="bookingId" value={booking.id} />
                         <button className="inline-flex min-h-9 items-center gap-2 rounded-full border border-ocean-900/10 px-3 text-xs font-bold text-ocean-900 hover:border-coral-500" type="submit">
@@ -530,6 +537,7 @@ export default async function DashboardExpeditionsPage({ searchParams }: Dashboa
                           {labels.requestRecheck}
                         </button>
                       </form>
+                      )}
                       <form action={cancelOwnExpeditionBookingAction}>
                         <input type="hidden" name="bookingId" value={booking.id} />
                         <button className="inline-flex min-h-9 items-center gap-2 rounded-full border border-coral-500/30 px-3 text-xs font-bold text-coral-700 hover:border-coral-500" type="submit">

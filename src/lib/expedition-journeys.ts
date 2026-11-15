@@ -1,3 +1,4 @@
+import { paymentReferenceCode } from "@/lib/external-payment-records";
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
@@ -7,6 +8,7 @@ import { adminAuditLogs, campaigns, expeditionBookingChanges, expeditionBookings
   organizationUsers, paymentOperations, userNotifications } from "@/db/schema";
 import { activeExpeditionHeldSeats } from "@/lib/expedition-seat-holds";
 import { departureStatusAfterSeatChange } from "@/lib/expedition-booking-lifecycle";
+import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { partnerRoleAllows } from "@/lib/partner-permissions";
 import { bookingChangeQuote, canPrepareBooking, isTravelId, objectMetadata, participantNames, travelAssert } from "@/lib/expedition-travel";
 
@@ -19,7 +21,7 @@ async function access(database: Database, expeditionId: string, actor: TravelAct
     .from(expeditions).leftJoin(campaigns, eq(expeditions.relatedCampaignId, campaigns.id))
     .where(eq(expeditions.id, expeditionId)).limit(1);
   travelAssert(trip, "not-found");
-  const [membership] = trip.organizationId ? await database.select({ role: organizationUsers.role })
+  const [membership] = !usesWhatsAppOperations() && trip.organizationId ? await database.select({ role: organizationUsers.role })
     .from(organizationUsers).where(and(eq(organizationUsers.organizationId, trip.organizationId),
       eq(organizationUsers.userId, actor.id), eq(organizationUsers.status, "active"))).limit(1) : [];
   const isAdmin = actor.roles.includes("admin");
@@ -82,7 +84,7 @@ export async function postTravelMessage(id: string, body: string, actor: TravelA
       senderRole: workspace.canHost ? "host" : "traveler", body: body.trim() });
     await tx.update(expeditionInterestRequests).set({ updatedAt: new Date() }).where(eq(expeditionInterestRequests.id, id));
     if (workspace.canHost) await notify(tx, current.userId, workspace.trip.title, "Your host sent a message.", `/expedition-requests/${id}`);
-    else if (workspace.trip.organizationId) {
+    else if (!usesWhatsAppOperations() && workspace.trip.organizationId) {
       const hosts = await tx.select({ userId: organizationUsers.userId }).from(organizationUsers)
         .where(and(eq(organizationUsers.organizationId, workspace.trip.organizationId), eq(organizationUsers.status, "active"),
           inArray(organizationUsers.role, ["owner", "manager"])));
@@ -106,7 +108,7 @@ export async function proposeTravelDeparture(id: string, departureId: string, ac
     await tx.update(expeditionInterestRequests).set({ proposedDepartureId: departureId, acceptedAt: null,
       status: "contacted", updatedAt: new Date() }).where(eq(expeditionInterestRequests.id, id));
     await tx.insert(expeditionRequestMessages).values({ requestId: id, senderUserId: actor.id, senderRole: "host",
-      body: `Departure offered: ${departure.startsAt.toISOString()} — ${departure.endsAt.toISOString()}. Confirm the offer to continue to checkout. Seats are reserved at checkout.` });
+      body: `Departure offered: ${departure.startsAt.toISOString()} — ${departure.endsAt.toISOString()}. ${usesWhatsAppOperations() ? "Confirm the offer to discuss payment with Terumbu. The booking is recorded after payment is verified." : "Confirm the offer to continue to checkout. Seats are reserved at checkout."}` });
     await notify(tx, request.userId, workspace.trip.title, "Your host proposed a departure. Review it in your conversation.", `/expedition-requests/${id}`);
     await audit(tx, actor, "expedition.request.departure_offered", id, { departureId });
   });
@@ -210,7 +212,7 @@ export async function requestTravelBookingChange(id: string, form: FormData, act
       originalAmount: booking.totalAmount, quotedAmount: quote.total.toFixed(2), currency: booking.currency, reason,
       quoteAcceptedAt: quote.difference === 0 ? new Date() : null });
     await audit(tx, actor, "expedition.booking.change_requested", id, { departureId, participantsCount: count });
-    if (workspace.trip.organizationId) {
+    if (!usesWhatsAppOperations() && workspace.trip.organizationId) {
       const hosts = await tx.select({ userId: organizationUsers.userId }).from(organizationUsers)
         .where(and(eq(organizationUsers.organizationId, workspace.trip.organizationId), eq(organizationUsers.status, "active"),
           inArray(organizationUsers.role, ["owner", "manager"])));
@@ -220,7 +222,7 @@ export async function requestTravelBookingChange(id: string, form: FormData, act
   });
 }
 
-export async function decideTravelBookingChange(id: string, changeId: string, decision: string, note: string, reference: string, actor: TravelActor) {
+export async function decideTravelBookingChange(id: string, changeId: string, decision: string, note: string, reference: string, actor: TravelActor, paymentDate = "") {
   travelAssert(isTravelId(changeId) && ["accept-quote", "cancel", "decline", "approve", "settle", "reverse-adjustment"].includes(decision), "change");
   await db.transaction(async transaction => {
     const tx = transaction as unknown as Database;
@@ -269,11 +271,17 @@ export async function decideTravelBookingChange(id: string, changeId: string, de
     if (decision === "settle") {
       travelAssert(workspace.isAdmin && !change.adjustmentConfirmedAt && difference !== 0 &&
         /^[A-Za-z0-9][A-Za-z0-9_./-]{5,159}$/.test(reference), "adjustment");
-      await tx.insert(paymentOperations).values({ operationCode: `TRB-CHANGE-${randomUUID()}`, operationType: "booking_change_adjustment", entityType: "expedition_booking",
+      const whatsapp = usesWhatsAppOperations();
+      const processedAt = new Date();
+      const receivedAt = whatsapp ? new Date(`${paymentDate}T00:00:00+07:00`) : processedAt;
+      travelAssert(receivedAt <= processedAt && (!whatsapp || receivedAt.toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }) === paymentDate), "adjustment");
+      const [record] = await tx.insert(paymentOperations).values({ operationCode: whatsapp ? paymentReferenceCode("WA", reference) : `TRB-CHANGE-${randomUUID()}`, operationType: "booking_change_adjustment", entityType: "expedition_booking",
         bookingId: id, requestedByUserId: change.requestedByUserId, processedByUserId: actor.id,
-        status: "completed", provider: "manual_external", amount: Math.abs(difference).toFixed(2), currency: change.currency,
+        status: "completed", provider: "manual_external", providerReference: reference, amount: Math.abs(difference).toFixed(2), currency: change.currency,
         reason: difference > 0 ? "Verified additional payment for booking change" : "Verified refund for booking change",
-        metadata: { changeId, reconciliationReference: reference, signedDifference: difference }, processedAt: new Date() });
+        metadata: { changeId, reconciliationReference: reference, signedDifference: difference, receivedAt: receivedAt.toISOString() }, processedAt
+      }).onConflictDoNothing({ target: paymentOperations.operationCode }).returning({ id: paymentOperations.id });
+      travelAssert(record, "adjustment");
       await tx.update(expeditionBookingChanges).set({ adjustmentConfirmedAt: new Date(), adjustmentReference: reference })
         .where(eq(expeditionBookingChanges.id, changeId));
       await audit(tx, actor, "expedition.booking.adjustment_verified", id, { changeId, difference, reference });
