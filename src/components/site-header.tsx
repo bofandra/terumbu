@@ -49,8 +49,6 @@ export function SiteHeader({
   const router = useRouter();
 
   const landingPage = referenceDesign;
-
-
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const labels =
@@ -103,7 +101,7 @@ export function SiteHeader({
       const currentPublicRoute = resolveLocalizedPublicPath(pathname)?.path ??
         (isPublicSeoPath(pathname) ? pathname : null);
       if (currentPublicRoute && nextLocale !== locale) {
-        router.replace(localizedSeoPath(currentPublicRoute, nextLocale)+window.location.search+window.location.hash);
+        router.replace(localizedSeoPath(currentPublicRoute, nextLocale) + window.location.search + window.location.hash);
       } else {
         router.refresh();
       }

@@ -21,13 +21,14 @@ export function campaignCard(c: CampaignCardData, { t, locale }: PageText, curre
     slug: c.slug,
     href: "/campaigns/" + c.slug,
     title: read("t") || c.title,
-    description: prefix === "raja" && !c.impact.startsWith("10.000 ") ? c.summary : read("d") || c.summary,
+    description: prefix === "raja" && c.impactTarget !== 10000 ? c.summary : read("d") || c.summary,
     region: read("loc") || c.region,
     category: read("cat") || c.category,
     group: c.category,
     image: (prefix && t("media_" + prefix + "alt")) || c.imageUrl || "/terumbu/20261207/camp-reef.jpg",
     amount: money(c.raised, c.currency, currency),
     campaign: {
+      open: !!c.acceptsDonations,
       goal: money(c.goal, c.currency, currency),
       impact: locale === "id" ? "Target " + c.impact.replace(/ target$/, "") : c.impact,
       progress: percent(c.raised, c.goal),
@@ -151,6 +152,6 @@ export async function Listing({ locale, currency, params, trips, campaigns = [],
       slots={{ catalog, gallery: <Gallery photos={photos(copy)} locale={locale} similar /> }}
     />
   ) : (
-    <CampaignTemplate copy={copy} slots={{ catalog }} />
+    <CampaignTemplate copy={copy} slots={{ catalog }} allOpen={campaigns.every((c) => c.acceptsDonations)} />
   );
 }

@@ -14,11 +14,12 @@ export type CardData = {
   amount: string;
   group: string;
   trip?: { duration: string; availability: string; includes: string };
-  campaign?: { progress: number; goal: string; impact: string };
+  campaign?: { open: boolean; progress: number; goal: string; impact: string };
 };
 export function Card({ item, home = false, id }: { item: CardData; home?: boolean; id: boolean }) {
   const { title, description, region, category, image, href, amount, trip, campaign } = item;
-  const action = trip ? (id ? "Lihat detail" : "View details") : id ? "Dukung kampanye" : "Support campaign";
+  const action =
+    trip || !campaign?.open ? (id ? "Lihat detail" : "View details") : id ? "Dukung kampanye" : "Support campaign";
   const price = (
     <div className="price">
       <strong>{amount}</strong> {campaign && (id ? "terkumpul" : "raised")}

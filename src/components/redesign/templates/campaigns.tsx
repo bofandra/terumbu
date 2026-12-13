@@ -2,7 +2,15 @@
 import type { PageText } from "../content";
 import "./campaigns.css";
 
-export default function Template({ copy, slots }: { copy: PageText; slots: Record<"catalog", React.ReactNode> }) {
+export default function Template({
+  copy,
+  slots,
+  allOpen,
+}: {
+  allOpen: boolean;
+  copy: PageText;
+  slots: Record<"catalog", React.ReactNode>;
+}) {
   const { t, text, href } = copy;
   return (
     <div className="ocean ocean-campaigns pg-campaigns">
@@ -119,7 +127,9 @@ export default function Template({ copy, slots }: { copy: PageText; slots: Recor
       <section className="section" id="campaigns" aria-labelledby="cath">
         <div className="wrap">
           <div className="head">
-            <h2 id="cath">{text("catH")}</h2>
+            <h2 id="cath">
+              {allOpen ? text("catH") : copy.locale === "id" ? "Kampanye konservasi" : "Conservation campaigns"}
+            </h2>
             <p>{text("catP")}</p>
           </div>
           {slots.catalog}

@@ -50,7 +50,12 @@ export async function Home({ locale, currency }: Props) {
     .flatMap(media)
     .filter((p) => !p.video)
     .slice(0, 7);
-  const counts = [stats[4]?.value, stats[5]?.value, String(campaigns.length), String(trips.length)];
+  const counts = [
+    stats[4]?.value,
+    stats[5]?.value,
+    String(campaigns.filter((c) => c.acceptsDonations).length),
+    String(trips.length),
+  ];
   return (
     <Template
       copy={copy}

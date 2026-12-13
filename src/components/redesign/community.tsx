@@ -218,8 +218,11 @@ export function Explorer({
                 )}
                 {site.campaignSlug && (
                   <div className="acts">
-                    <a className="btn" href={"/campaigns/" + site.campaignSlug + "#donate"}>
-                      {labels.dSupport}
+                    <a
+                      className="btn"
+                      href={"/campaigns/" + site.campaignSlug + (card?.campaign?.open ? "#donate" : "#sum")}
+                    >
+                      {card?.campaign?.open ? labels.dSupport : id ? "Lihat kampanye" : "View campaign"}
                     </a>
                     <a className="btn sec" href={"/campaigns/" + site.campaignSlug + "#evd"}>
                       {id ? "Lihat bukti" : "View evidence"}

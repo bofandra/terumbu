@@ -4,7 +4,9 @@ import "./campaign-detail.css";
 export default function Template({
   copy,
   slots,
+  canDonate,
 }: {
+  canDonate: boolean;
   copy: PageText;
   slots: Record<"amount" | "aside" | "cta" | "evd" | "faq" | "hero" | "imp" | "rel" | "sum" | "trn", React.ReactNode>;
 }) {
@@ -140,11 +142,11 @@ export default function Template({
           <small>{text("barFrom")}</small>
           <strong>{slots.amount}</strong>
         </div>
-        <a className="btn" href="#donate">
+        <a className="btn" href={canDonate ? "#donate" : "#trn"}>
           <svg className="i">
             <use href="#i-heart"></use>
           </svg>
-          <span>{text("donate")}</span>
+          <span>{text(canDonate ? "donate" : "nTrn")}</span>
         </a>
       </div>
     </div>

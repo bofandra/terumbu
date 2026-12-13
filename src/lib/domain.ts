@@ -10,7 +10,15 @@ export type ImpactStatData = {
   tone: "coral" | "kelp" | "ocean" | "sand";
 };
 
+export function campaignAcceptsDonations(
+  status: string, endsAt: Date | null, raised: number, goal: number, now = new Date()
+) {
+  return status === "published" && (!endsAt || endsAt > now) && raised < goal;
+}
+
 export type CampaignCardData = {
+  acceptsDonations?: boolean;
+  impactTarget?: number;
   slug: string;
   title: string;
   category: string;

@@ -104,6 +104,7 @@ import {
   evidenceStageLabel,
   initialsForName,
   toCampaignCard,
+  campaignAcceptsDonations,
   toExpeditionCard,
   toNumber,
   verificationLabel,
@@ -461,11 +462,16 @@ export async function getCampaignCards(limit?: number, category?: string): Promi
   const cards = rows.map((row) => {
     const metric = paidMetricsByCampaign.get(row.slug);
 
-    return toCampaignCard({
+    const card = toCampaignCard({
       ...row,
       raisedAmount: metric?.raisedAmount ?? "0",
       donorCount: metric?.donorCount ?? 0
     });
+    return {
+      ...card,
+      impactTarget: row.impactTarget,
+      acceptsDonations: campaignAcceptsDonations("published", row.endsAt, card.raised, card.goal)
+    };
   });
 
   return typeof limit === "number" ? cards.slice(0, limit) : cards;
@@ -1196,9 +1202,10 @@ export async function getCampaignDetail(slug: string) {
     spentAmount: toNumber(item.spentAmount)
   }));
 
+  const card = campaignCardWithPaidMetrics(row, detailPaidMetrics);
   return {
-    ...campaignCardWithPaidMetrics(row, detailPaidMetrics),
-    acceptsDonations:row.status==="published" && (!row.endsAt || row.endsAt>new Date()),
+    ...card,
+    acceptsDonations: campaignAcceptsDonations(row.status, row.endsAt, card.raised, card.goal),
     currency: row.currency,
     impactUnit: row.impactUnit,
     impactTarget: row.impactTarget,

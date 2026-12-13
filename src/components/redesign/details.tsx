@@ -323,7 +323,7 @@ export async function CampaignDetailView({
     card = campaignCard(c, list, currency),
     featured = c.slug === reef,
     id = locale === "id";
-  const canDonate = c.acceptsDonations && c.raised < c.goal;
+  const canDonate = c.acceptsDonations;
   const { progress, goal } = card.campaign!,
     remaining = money(Math.max(0, c.goal - c.raised), c.currency, currency);
   const values = c.currency === "USD" ? [10, 20, 50, 100] : suggestedDonationAmounts(c.goal, c.currency);
@@ -344,6 +344,7 @@ export async function CampaignDetailView({
   const title = featured ? t("title") : card.title;
   return (
     <Campaign
+      canDonate={canDonate}
       copy={copy}
       slots={{
         amount: progress + "%",
@@ -401,7 +402,15 @@ export async function CampaignDetailView({
                   values={values}
                 />
               ) : (
-                <p>{id ? "Donasi ditutup" : "Donations closed"}</p>
+                <>
+                  <h2 className="dh">{id ? "Donasi ditutup" : "Donations closed"}</h2>
+                  <a className="btn block" href="#trn">
+                    {t("fundH")} ↓
+                  </a>
+                  <a className="link" href={terumbuWhatsApp("contact", locale, [title])}>
+                    {t("fqCta")} ↗
+                  </a>
+                </>
               )}
             </div>
           </aside>
