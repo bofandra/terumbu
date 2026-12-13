@@ -54,6 +54,7 @@ export function ImpactSiteLeafletMap({ sites, visibleSites, selectedSiteId, onSe
         leaflet.current = L;
         const instance = L.map(element.current, {
           scrollWheelZoom: false,
+          dragging: !window.matchMedia("(pointer: coarse)").matches,
           minZoom: 3,
           maxZoom: 14
         }).setView([-3.5, 119], 4);

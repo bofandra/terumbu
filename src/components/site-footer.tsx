@@ -5,7 +5,7 @@ import type { SupportedLocale } from "@/lib/user-preferences";
 import { localizedSeoPath, publicLocaleHref } from "@/lib/public-locale-routing";
 import { terumbuWhatsApp } from "@/lib/whatsapp";
 
-export function SiteFooter({ locale = "en", referenceDesign = false }: { locale?: SupportedLocale; referenceDesign?: boolean }) {
+export function SiteFooter({ locale = "en", referenceDesign = false,description }: { locale?: SupportedLocale; description?:string; referenceDesign?: boolean }) {
   const labels =
     locale === "id"
       ? {
@@ -74,7 +74,7 @@ export function SiteFooter({ locale = "en", referenceDesign = false }: { locale?
             <Link href={localizedSeoPath("/", locale)} aria-label="Terumbu.eco">
               <Image src="/terumbu/terumbu-logo.png" alt="" width={1600} height={321} sizes="198px" />
             </Link>
-            <p>{labels.description}</p>
+            <p>{description||labels.description}</p>
           </div>
           {sections.map((section) => (
             <nav key={section.title} aria-label={section.title}>
@@ -83,7 +83,7 @@ export function SiteFooter({ locale = "en", referenceDesign = false }: { locale?
             </nav>
           ))}
         </div>
-        <div className="reference-footer-shell reference-footer-bottom">© {new Date().getUTCFullYear()} Terumbu Lestari Nusantara</div>
+        <div className="reference-footer-shell reference-footer-bottom">© {new Date().getUTCFullYear()} Terumbu Lestari Nusantara · <a href="/terumbu/20261207/credits.txt">{id?"Kredit foto":"Photo credits"}</a></div>
       </footer>
     );
   }
@@ -96,7 +96,7 @@ export function SiteFooter({ locale = "en", referenceDesign = false }: { locale?
             <Image src="/terumbu/terumbu-logo.png" alt="" width={1600} height={321} sizes="154px" className="h-auto w-[154px] brightness-0 invert" />
           </Link>
           <p className="mt-4 max-w-md text-sm leading-6 text-white/80">
-            {labels.description}
+            {description||labels.description}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">

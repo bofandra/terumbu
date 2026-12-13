@@ -1,0 +1,119 @@
+campaign-detail
+SUMBER FOTO
+
+act-doc.jpg - NOAA diver photographing reef Tutuila 2023 - NOAA Fisheries/Jeff Milisen - Public domain
+act-local.jpg - Traditional Boat At Sawinggrai Village - Tjetjep Rustandi - CC BY 3.0 (Wikimedia Commons)
+act-monitor.jpg - NOAA diver measures coral Rose Atoll 2023 - NOAA Fisheries/Damaris Torres-Pulliza - Public domain
+act-plant.jpg - Coral planting and reef restoration may 11 - Profmauri - CC BY-SA 3.0 (Wikimedia Commons)
+cta-bg.jpg - terumbu.world (Unsplash)
+exp-boat-group.jpg - Aset Terumbu (terumbu.eco)
+exp-rajaampat.jpg - Pulau Piaynemo, Raja Ampat - Rizalubun - CC BY-SA 4.0 (Wikimedia Commons)
+gal-diver.jpg - Pulau Piaynemo, Raja Ampat - Rizalubun - CC BY-SA 4.0 (Wikimedia Commons)
+gal-reef.jpg - Coral in Raja Ampat - Akbar raf - CC BY-SA 4.0 (Wikimedia Commons)
+gal-staghorn.jpg - Restored staghorn coral (Acropora cervicornis) at Looe Key reef - Lauren Toth, USGS - Public domain
+snorkel.jpg - Aset Terumbu (terumbu.eco)
+
+Foto berlisensi CC BY / CC BY-SA memerlukan atribusi saat dipublikasikan.
+Foto yang memuat anak atau pelajar hanya boleh tayang bila izin publikasinya tersedia.
+
+campaigns
+SUMBER FOTO
+
+camp-cleanup.jpg - Single Marine Program volunteers cleanup Yuu Beach - Lance Cpl. Carlos Jimenez - Public domain
+camp-mangrove.jpg - Mangrove forest reforestation - Irwandi wancaleu - CC BY-SA 4.0 (Wikimedia Commons)
+camp-reef.jpg - terumbu.world (Unsplash)
+cta-bg.jpg - terumbu.world (Unsplash)
+gal-diver.jpg - Pulau Piaynemo, Raja Ampat - Rizalubun - CC BY-SA 4.0 (Wikimedia Commons)
+gal-reef.jpg - Coral in Raja Ampat - Akbar raf - CC BY-SA 4.0 (Wikimedia Commons)
+gal-volunteers.jpg - Pacific Partnership 2023, beach cleanup in Tonga - US Navy - Public domain
+story-boat.jpg - Aset Terumbu (terumbu.eco)
+
+Foto berlisensi CC BY / CC BY-SA memerlukan atribusi saat dipublikasikan.
+Foto yang memuat anak atau pelajar hanya boleh tayang bila izin publikasinya tersedia.
+
+expedition-detail
+SUMBER FOTO
+
+act-doc.jpg - NOAA diver photographing reef Tutuila 2023 - NOAA Fisheries/Jeff Milisen - Public domain
+act-local.jpg - Traditional Boat At Sawinggrai Village - Tjetjep Rustandi - CC BY 3.0 (Wikimedia Commons)
+act-monitor.jpg - NOAA diver measures coral Rose Atoll 2023 - NOAA Fisheries/Damaris Torres-Pulliza - Public domain
+act-plant.jpg - Coral planting and reef restoration may 11 - Profmauri - CC BY-SA 3.0 (Wikimedia Commons)
+act-snorkel.jpg - Aset Terumbu (terumbu.eco)
+camp-reef.jpg - terumbu.world (Unsplash)
+cta-bg.jpg - terumbu.world (Unsplash)
+exp-rajaampat.jpg - Pulau Piaynemo, Raja Ampat - Rizalubun - CC BY-SA 4.0 (Wikimedia Commons)
+gal-diver.jpg - Pulau Piaynemo, Raja Ampat - Rizalubun - CC BY-SA 4.0 (Wikimedia Commons)
+gal-reef.jpg - Coral in Raja Ampat - Akbar raf - CC BY-SA 4.0 (Wikimedia Commons)
+gal-staghorn.jpg - Restored staghorn coral (Acropora cervicornis) at Looe Key reef - Lauren Toth, USGS - Public domain
+story-boat.jpg - Aset Terumbu (terumbu.eco)
+
+Foto berlisensi CC BY / CC BY-SA memerlukan atribusi saat dipublikasikan.
+Foto yang memuat anak atau pelajar hanya boleh tayang bila izin publikasinya tersedia.
+
+expeditions
+SUMBER FOTO
+
+act-nursery.jpg - Aset Terumbu (terumbu.eco)
+act-rangers.jpg - Aset Terumbu (terumbu.eco)
+act-snorkel.jpg - Aset Terumbu (terumbu.eco)
+cta-bg.jpg - terumbu.world (Unsplash)
+exp-boat-group.jpg - Aset Terumbu (terumbu.eco)
+exp-rajaampat.jpg - Pulau Piaynemo, Raja Ampat - Rizalubun - CC BY-SA 4.0 (Wikimedia Commons)
+exp-snorkel-group.jpg - Aset Terumbu (terumbu.eco)
+hero-boat.jpg - Aset Terumbu (terumbu.eco)
+mangrove.jpg - Aset Terumbu (terumbu.eco)
+snorkel.jpg - Aset Terumbu (terumbu.eco)
+story-boat.jpg - Aset Terumbu (terumbu.eco)
+story-sunset-hands.jpg - Aset Terumbu (terumbu.eco)
+story-team.jpg - Aset Terumbu (terumbu.eco)
+
+Foto berlisensi CC BY / CC BY-SA memerlukan atribusi saat dipublikasikan.
+Foto yang memuat anak atau pelajar hanya boleh tayang bila izin publikasinya tersedia.
+
+Terumbu-Homepage-Redesign-20261207
+SUMBER FOTO
+
+Aset Terumbu (terumbu.eco): hero.jpg, snorkel.jpg, mangrove.jpg, exp-pramuka.jpg, step-2/3/4.jpg, story-*.jpg, act-*.jpg
+  -> Foto yang memuat anak/pelajar: pastikan izin publikasi tersedia sebelum tayang.
+
+Terumbu.world (Unsplash): camp-reef.jpg, cta-bg.jpg (photo-1583212292454-1fe6229603b7)
+
+Unsplash (foto sementara untuk slot testimoni, WAJIB diganti dengan foto peserta asli + izin tertulis):
+  testi-1.jpg - https://unsplash.com/photos/au84UJ1KmNU - Unsplash License
+  testi-2.jpg - https://unsplash.com/photos/OosjBGZ-aRM - Unsplash License
+  testi-3.jpg - https://unsplash.com/photos/EMydiSVrLrk - Unsplash License
+
+Wikimedia Commons (foto sementara, ganti dengan foto lapangan Terumbu bila sudah ada):
+  exp-rajaampat.jpg, gal-diver.jpg   - "Pulau Piaynemo, Raja Ampat.jpg" - Rizalubun - CC BY-SA 4.0
+  gal-reef.jpg                       - "Coral in Raja Ampat.jpg" - Akbar raf - CC BY-SA 4.0
+  camp-mangrove.jpg, gal-planting.jpg- "Mangrove forest reforestation.jpg" - Irwandi wancaleu - CC BY-SA 4.0
+  gal-sprout.jpg                     - "Mangrove young plant.jpg" - Wilfredo Rodriguez - CC0
+  camp-cleanup.jpg, gal-cleanup.jpg  - "Single Marine Program volunteers cleanup Yuu Beach 170825-M-FN622-0041.jpg" - Lance Cpl. Carlos Jimenez - Public domain
+  gal-volunteers.jpg                 - "Pacific Partnership 2023 - Sailors Volunteer at a Beach Cleanup Event in Tonga (8130163).jpg" - US Navy - Public domain
+  gal-staghorn.jpg, step-1.jpg       - "Restored staghorn coral (Acropora cervicornis) at Looe Key reef (106714).jpg" - Lauren Toth, USGS - Public domain
+
+Foto CC BY-SA memerlukan atribusi saat dipublikasikan.
+
+Terumbu-ImpactMap-Redesign-20261207
+SUMBER FOTO DAN VIDEO
+
+act-nursery.jpg - Aset Terumbu (terumbu.eco)
+boat-arrival-poster.jpg - Aset Terumbu (terumbu.eco)
+boat-arrival.mp4 - Aset Terumbu (terumbu.eco)
+camp-cleanup.jpg - Single Marine Program volunteers cleanup Yuu Beach - Lance Cpl. Carlos Jimenez - Public domain
+camp-mangrove.jpg - Mangrove forest reforestation - Irwandi wancaleu - CC BY-SA 4.0 (Wikimedia Commons)
+camp-reef.jpg - terumbu.world (Unsplash)
+cta-bg.jpg - terumbu.world (Unsplash)
+exp-rajaampat.jpg - Pulau Piaynemo, Raja Ampat - Rizalubun - CC BY-SA 4.0 (Wikimedia Commons)
+gal-cleanup.jpg - Single Marine Program volunteers cleanup Yuu Beach - Lance Cpl. Carlos Jimenez - Public domain
+gal-planting.jpg - Mangrove forest reforestation - Irwandi wancaleu - CC BY-SA 4.0 (Wikimedia Commons)
+gal-sprout.jpg - Mangrove young plant - Wilfredo Rodriguez - CC0 (Wikimedia Commons)
+gal-staghorn.jpg - Restored staghorn coral (Acropora cervicornis) at Looe Key reef - Lauren Toth, USGS - Public domain
+gal-volunteers.jpg - Pacific Partnership 2023, beach cleanup in Tonga - US Navy - Public domain
+hero-mangrove.jpg - Aset Terumbu (terumbu.eco)
+snorkel-group-poster.jpg - Aset Terumbu (terumbu.eco)
+snorkel-group.mp4 - Aset Terumbu (terumbu.eco)
+
+Peta: tile Esri Ocean Basemap (atribusi "Tiles (c) Esri" sudah tampil di peta); Leaflet 1.9.4 (BSD-2).
+Foto berlisensi CC BY / CC BY-SA memerlukan atribusi saat dipublikasikan.
+Foto dan video yang memuat anak atau pelajar hanya boleh tayang bila izin publikasinya tersedia.

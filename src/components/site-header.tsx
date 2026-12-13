@@ -47,10 +47,10 @@ export function SiteHeader({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const currentPage = resolveLocalizedPublicPath(pathname)?.path ?? pathname;
-  const landingPage = referenceDesign && (currentPage === "/" || currentPage.startsWith("/expeditions") || currentPage === "/impact-map");
-  const planHref = landingPage && currentPage !== "/" ? (currentPage === "/impact-map" ? localizedSeoPath("/expeditions", locale) : "#contact") : null;
-  const planLabel = locale === "id" ? "Rencanakan perjalanan" : "Plan a trip";
+
+  const landingPage = referenceDesign;
+
+
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const labels =
@@ -69,8 +69,8 @@ export function SiteHeader({
         }
       : {
           explore: landingPage ? "Conservation Expeditions" : "Explore",
-          support: landingPage ? "Support Campaigns" : "Support",
-          impact: landingPage ? "Impact Trail" : "Impact",
+          support: landingPage ? "Support a Campaign" : "Support",
+          impact: landingPage ? "Impact Map" : "Impact",
           learn: landingPage ? "Terumbu Academy" : "Learn",
           dashboard: "Dashboard",
           myImpact: "My Impact",
@@ -103,7 +103,7 @@ export function SiteHeader({
       const currentPublicRoute = resolveLocalizedPublicPath(pathname)?.path ??
         (isPublicSeoPath(pathname) ? pathname : null);
       if (currentPublicRoute && nextLocale !== locale) {
-        router.replace(localizedSeoPath(currentPublicRoute, nextLocale));
+        router.replace(localizedSeoPath(currentPublicRoute, nextLocale)+window.location.search+window.location.hash);
       } else {
         router.refresh();
       }
@@ -116,13 +116,13 @@ export function SiteHeader({
   }, [locale]);
 
   return (
-    <header className="public-header sticky top-0 z-50 border-b border-[var(--public-rule)] bg-[#fffefb]/95 text-[var(--public-ink)] backdrop-blur-xl">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="public-header sticky top-0 z-50 border-b border-[var(--public-rule)] bg-white/95 text-[var(--public-ink)] backdrop-blur-xl">
+      <div className="mx-auto flex h-16 md:h-[74px] max-w-[1180px] items-center justify-between px-4 sm:px-5">
         <Link href={localizedSeoPath("/", locale)} className="inline-flex shrink-0 items-center" aria-label="Terumbu.world">
-          <Image data-header-logo src="/terumbu/terumbu-logo.png" alt="" loading="eager" width={1600} height={321} sizes="(min-width: 640px) 154px, 136px" className="h-auto w-[136px] sm:w-[154px]" />
+          <Image data-header-logo src="/terumbu/terumbu-logo.png" alt="" loading="eager" width={1600} height={321} sizes="(min-width: 640px) 154px, 136px" className="h-auto w-[124px] sm:w-[150px]" />
         </Link>
 
-        <nav className="hidden items-center gap-1 xl:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-1 min-[1100px]:flex" aria-label="Main navigation">
           {localizedNavItems.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`) ||
               pathname === item.originalHref || pathname.startsWith(`${item.originalHref}/`);
@@ -133,7 +133,7 @@ export function SiteHeader({
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-4 py-2 text-sm font-medium text-[#19263a]/80 transition hover:bg-[var(--public-blue-light)] hover:text-[var(--public-navy)]",
+                  "rounded-full px-2 py-2 text-[15px] font-semibold text-[#19263a]/80 transition hover:bg-[var(--public-blue-light)] hover:text-[var(--public-navy)]",
                   isActive && "bg-[var(--public-blue-light)] text-[var(--public-navy)]"
                 )}
               >
@@ -143,7 +143,7 @@ export function SiteHeader({
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="hidden items-center gap-2 min-[1100px]:flex">
           <form action={updatePreferences} className="flex items-center gap-1 rounded-full border border-[var(--public-rule)] bg-white p-1">
             <select
               name="locale"
@@ -215,10 +215,10 @@ export function SiteHeader({
                 {labels.login}
               </Link>
               <Link
-                href={planHref ?? "/signup"}
+                href="/signup"
                 className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--public-blue)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--public-navy)]"
               >
-                {planHref ? <>{planLabel} <span aria-hidden="true">↗</span></> : labels.join}
+                {labels.join}
               </Link>
             </div>
           )}
@@ -230,7 +230,7 @@ export function SiteHeader({
           data-header-toggle
           aria-expanded={isOpen}
           aria-controls="public-mobile-navigation"
-          className="flex size-11 items-center justify-center rounded-full border border-[var(--public-rule)] text-[var(--public-navy)] xl:hidden"
+          className="flex size-11 items-center justify-center rounded-full border border-[var(--public-rule)] text-[var(--public-navy)] min-[1100px]:hidden"
           onClick={() => setIsOpen((value) => !value)}
         >
           {isOpen ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
@@ -238,7 +238,7 @@ export function SiteHeader({
       </div>
 
       {isOpen ? (
-        <div id="public-mobile-navigation" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[var(--public-rule)] bg-[var(--public-paper)] px-4 py-5 xl:hidden">
+        <div id="public-mobile-navigation" className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-[var(--public-rule)] bg-[var(--public-paper)] px-4 py-5 min-[1100px]:hidden">
           <nav className="grid gap-2" aria-label="Mobile navigation">
             <form action={updatePreferences} className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-[var(--public-rule)] bg-[var(--public-cream)] p-2">
               <select

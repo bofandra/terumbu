@@ -1,4 +1,5 @@
-import { ExpeditionDetailView } from "@/components/reference-design/expedition-detail-view";
+import {websiteSeo} from "@/components/redesign/content";
+import { ExpeditionDetailView } from "@/components/redesign/details";
 import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import {
   ArrowRight,
@@ -187,21 +188,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const imageUrl = expedition.galleryImages[0]?.src;
 
+  const seo=usesWhatsAppOperations()&&slug==="raja-ampat-coral-restoration"?await websiteSeo("expedition-detail",await getPreferredLocale()):{title:expedition.title,description:expedition.summary};
   return {
-    title: expedition.title,
-    description: expedition.summary,
+    title: seo.title,
+    description: seo.description,
     alternates: { canonical: localizedSeoPath(`/expeditions/${expedition.slug}`, locale), languages: publicSeoAlternates(`/expeditions/${expedition.slug}`) },
     openGraph: {
-      title: expedition.title,
-      description: expedition.summary,
+      title: seo.title,
+      description: seo.description,
       type: "website",
       url: localizedSeoPath(`/expeditions/${expedition.slug}`, locale),
       images: imageUrl ? [{ url: imageUrl }] : undefined
     },
     twitter: {
       card: "summary_large_image",
-      title: expedition.title,
-      description: expedition.summary,
+      title: seo.title,
+      description: seo.description,
       images: imageUrl ? [imageUrl] : undefined
     }
   };

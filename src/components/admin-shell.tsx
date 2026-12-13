@@ -43,6 +43,7 @@ const adminNavItems: AdminNavItem[] = [
   { href: "/admin/destinations", label: "Destinations", icon: MapPinned },
   { href: "/admin/partners", label: "Partners", icon: Handshake },
   { href: "/admin/corporate", label: "Corporate", icon: Building2 },
+  { href: "/admin/website-content", label: "Website Content", icon: ScrollText },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/academy", label: "Academy", icon: GraduationCap },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },

@@ -1,3 +1,7 @@
+import {websiteSeo} from "@/components/redesign/content";
+import { Listing } from "@/components/redesign/cards";
+import {usesWhatsAppOperations} from "@/lib/operating-mode";
+import {getPreferredDisplayCurrency} from "@/lib/user-preferences";
 import { Search } from "lucide-react";
 import Link from "next/link";
 
@@ -6,9 +10,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { getCampaignCards, getCampaignCategories } from "@/lib/queries";
 import { getPreferredLocale } from "@/lib/user-preferences";
 
-export const metadata = {
-  title: "Campaigns"
-};
+export async function generateMetadata(){return usesWhatsAppOperations()?websiteSeo("campaigns",await getPreferredLocale()):{title:"Campaigns"}}
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +36,7 @@ export default async function CampaignsPage({ searchParams }: CampaignsPageProps
     getCampaignCategories()
   ]);
 
+  if (usesWhatsAppOperations()) return <Listing locale={locale} currency={await getPreferredDisplayCurrency()} campaigns={allCampaigns} params={params}/>;
   const labels =
     locale === "id"
       ? {

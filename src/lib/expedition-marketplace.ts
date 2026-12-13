@@ -280,7 +280,8 @@ export function expeditionMatchesMarketplaceFilters(
 
 export function parseExpeditionSearchFilters(params: Record<string, string | string[] | undefined>): ExpeditionSearchFilters {
   const pick = (key: string) => {
-    const value = params[key];
+    const aliases: Record<string,string> = {destination:"destinasi",dateFrom:"dari",dateTo:"sampai",participants:"peserta"};
+    const value = params[key] ?? params[aliases[key]];
     const raw = Array.isArray(value) ? value[0] : value;
 
     return raw && raw.trim() ? raw.trim() : undefined;

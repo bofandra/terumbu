@@ -10,10 +10,10 @@ const config: Config = {
     extend: {
       colors: {
         ocean: {
-          50: "#eef4ff",
+          50: "#eaf0ff",
           100: "#dce8ff",
           300: "#8eb5fc",
-          500: "#0057e5",
+          500: "#0057ff",
           700: "#16469f",
           900: "#0a2776",
           950: "#061947"
@@ -35,12 +35,12 @@ const config: Config = {
           700: "#285a37"
         },
         sand: {
-          50: "#f7f5ef",
+          50: "#f5f5f5",
           100: "#eee9dc",
           300: "#d8be86"
         },
         mist: {
-          50: "#f5f8fb"
+          50: "#f5f5f5"
         },
         credential: {
           50: "#f7f3ff",
@@ -49,6 +49,7 @@ const config: Config = {
           700: "#5f3dc4"
         }
       },
+      borderRadius:{lg:"12px",xl:"12px","2xl":"22px","3xl":"22px"},
       boxShadow: {
         soft: "0 18px 60px rgba(10, 39, 118, 0.12)"
       }

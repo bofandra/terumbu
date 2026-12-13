@@ -975,6 +975,7 @@ export async function getCampaignDetail(slug: string) {
     .select({
       id: campaigns.id,
       organizationId: campaigns.organizationId,
+      status: campaigns.status,
       slug: campaigns.slug,
       title: campaigns.title,
       category: campaigns.category,
@@ -1197,6 +1198,7 @@ export async function getCampaignDetail(slug: string) {
 
   return {
     ...campaignCardWithPaidMetrics(row, detailPaidMetrics),
+    acceptsDonations:row.status==="published" && (!row.endsAt || row.endsAt>new Date()),
     currency: row.currency,
     impactUnit: row.impactUnit,
     impactTarget: row.impactTarget,
@@ -1736,6 +1738,7 @@ export async function getExpeditionMarketplaceResults(filters: ExpeditionSearchF
   return {
     expeditions,
     total: expeditions.length,
+    regions: Array.from(new Set(allExpeditions.map(t=>t.region))),
     facets: buildExpeditionMarketplaceFacets(allExpeditions),
     filters
   };

@@ -1813,3 +1813,14 @@ export const workerHeartbeats = pgTable("worker_heartbeats", {
   consecutiveFailures: integer("consecutive_failures").default(0).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull()
 });
+
+export type WebsiteCopy = Record<string, { id: string; en: string }>;
+export const websiteContent = pgTable("website_content", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  page: varchar("page", {length:80}).notNull(),
+  revision: integer("revision").notNull(),
+  published: boolean("published").default(false).notNull(),
+  content: jsonb("content").$type<WebsiteCopy>().notNull(),
+  authorId: uuid("author_id").references(()=>users.id,{onDelete:"set null"}),
+  createdAt: timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
+}, table=>({version:uniqueIndex("website_content_page_revision_key").on(table.page,table.revision)}));

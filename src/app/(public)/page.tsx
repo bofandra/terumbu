@@ -1,4 +1,5 @@
-import { HomeView } from "@/components/reference-design/home-view";
+import {websiteSeo} from "@/components/redesign/content";
+import { Home } from "@/components/redesign/home";
 import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -44,7 +45,7 @@ const homepageSeo = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getPreferredLocale();
-  const seo = homepageSeo[locale];
+  const seo = usesWhatsAppOperations()?await websiteSeo("Homepage",locale):homepageSeo[locale];
 
   return {
     title: { absolute: seo.title },
@@ -87,6 +88,7 @@ const fallbackPassport: PassportPreviewData = {
 };
 
 export default async function HomePage() {
+  if (usesWhatsAppOperations()) return <Home locale={await getPreferredLocale()} currency={await getPreferredDisplayCurrency()}/>;
   const [locale, displayCurrency, stats, campaigns, expeditions, impactSites, passport, fieldUpdate, reviewSummary, partners] = await Promise.all([
     getPreferredLocale(),
     getPreferredDisplayCurrency(),
@@ -99,10 +101,6 @@ export default async function HomePage() {
     getHomepageReviewSummary(),
     getHomepagePartners()
   ]);
-  if (usesWhatsAppOperations()) {
-    return <HomeView locale={locale} currency={displayCurrency} stats={stats} trips={expeditions} campaigns={campaigns}
-      sites={impactSites} fieldUpdate={fieldUpdate} passport={passport} partners={partners} />;
-  }
   const messages = t(locale);
   const localeName = localeTag(locale);
   const journey = [

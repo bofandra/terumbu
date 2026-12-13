@@ -1,3 +1,5 @@
+import {pageText} from "@/components/redesign/content";
+import {Interactions} from "@/components/redesign/interactions";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { usesWhatsAppOperations } from "@/lib/operating-mode";
@@ -31,8 +33,8 @@ export default async function PublicLayout({ children }: Readonly<{ children: Re
             : null
         }
       />
-      <main id="main-content" tabIndex={-1}>{children}</main>
-      <SiteFooter locale={locale} referenceDesign={referenceDesign} />
+      <main id="main-content" tabIndex={-1}>{children}{referenceDesign && <Interactions locale={locale}/>}</main>
+      <SiteFooter description={referenceDesign?(await pageText("Homepage",locale)).t("fDesc"):undefined} locale={locale} referenceDesign={referenceDesign} />
     </div>
   );
 }

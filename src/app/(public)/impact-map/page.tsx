@@ -1,4 +1,5 @@
-import { ImpactMapView } from "@/components/reference-design/impact-map-view";
+import {websiteSeo} from "@/components/redesign/content";
+import { ImpactView } from "@/components/redesign/home";
 import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -9,7 +10,7 @@ import { ImpactMapPreview } from "@/components/impact-map-preview";
 import { isVisualEvidenceUrl } from "@/lib/coral-monitoring";
 import { getImpactMapSites } from "@/lib/queries";
 import { summarizeImpactSites } from "@/lib/impact-map-location";
-import { getPreferredLocale } from "@/lib/user-preferences";
+import { getPreferredDisplayCurrency,getPreferredLocale } from "@/lib/user-preferences";
 import { localizedSeoPath, publicSeoAlternates } from "@/lib/public-locale-routing";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getPreferredLocale();
+  if(usesWhatsAppOperations()){const seo=await websiteSeo("ImpactMap",locale);return {...seo,alternates:{canonical:localizedSeoPath("/impact-map",locale),languages:publicSeoAlternates("/impact-map")},openGraph:{...seo,url:localizedSeoPath("/impact-map",locale)}}}
   const title = locale === "id" ? "Peta Dampak Konservasi Indonesia" : "Indonesia Conservation Impact Map";
   const description = locale === "id"
     ? "Jelajahi lokasi konservasi, status bukti terverifikasi, dan dokumentasi aktivitas mitra Terumbu."
@@ -26,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ImpactMapPage() {
   const [sites, locale] = await Promise.all([getImpactMapSites(), getPreferredLocale()]);
-  if (usesWhatsAppOperations()) return <ImpactMapView sites={sites} locale={locale} />;
+  if (usesWhatsAppOperations()) return <ImpactView currency={await getPreferredDisplayCurrency()} sites={sites} locale={locale} />;
   const id = locale === "id";
   const { withVerifiedEvidence, verifiedEvidenceCount } = summarizeImpactSites(sites);
   const evidenceUpdates = sites.filter((site) => site.latestEvidence).slice(0, 3);

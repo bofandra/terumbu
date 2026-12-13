@@ -1,3 +1,6 @@
+import {websiteSeo} from "@/components/redesign/content";
+import {CampaignDetailView} from "@/components/redesign/details";
+import {getPreferredDisplayCurrency} from "@/lib/user-preferences";
 import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { terumbuWhatsApp } from "@/lib/whatsapp";
 import {
@@ -126,21 +129,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: "Campaign" };
   }
 
+  const seo=usesWhatsAppOperations()&&slug==="restore-raja-ampat-reefs"?await websiteSeo("campaign-detail",await getPreferredLocale()):{title:campaign.title,description:campaign.summary};
   return {
-    title: campaign.title,
-    description: campaign.summary,
+    title: seo.title,
+    description: seo.description,
     alternates: { canonical: `/campaigns/${campaign.slug}` },
     openGraph: {
-      title: campaign.title,
-      description: campaign.summary,
+      title: seo.title,
+      description: seo.description,
       type: "website",
       url: `/campaigns/${campaign.slug}`,
       images: campaign.imageUrl ? [{ url: campaign.imageUrl }] : undefined
     },
     twitter: {
       card: "summary_large_image",
-      title: campaign.title,
-      description: campaign.summary,
+      title: seo.title,
+      description: seo.description,
       images: campaign.imageUrl ? [campaign.imageUrl] : undefined
     }
   };
@@ -573,6 +577,11 @@ export default async function CampaignDetailPage({
         : followFrequency
     : followFrequency;
 
+  if (usesWhatsAppOperations()) return <>
+    <JsonLd data={campaignStructuredData} />
+    <AnalyticsEvent event="campaign_view" properties={{campaignSlug:campaign.slug}}/>
+    <CampaignDetailView campaign={campaign} trips={allExpeditions} locale={locale} currency={await getPreferredDisplayCurrency()}/>
+  </>;
   return (
     <main className="pb-24 lg:pb-0">
       <JsonLd data={campaignStructuredData} />

@@ -1,4 +1,5 @@
-import { ExpeditionsView } from "@/components/reference-design/expeditions-view";
+import {websiteSeo} from "@/components/redesign/content";
+import { Listing } from "@/components/redesign/cards";
 import { usesWhatsAppOperations } from "@/lib/operating-mode";
 import { ArrowUpRight, Compass, Leaf, Search, ShieldCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
@@ -26,6 +27,7 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://terumbu.world";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getPreferredLocale();
   const isIndonesian = locale === "id";
+  if(usesWhatsAppOperations()){const seo=await websiteSeo("expeditions",locale);return {...seo,alternates:{canonical:localizedSeoPath("/expeditions",locale),languages:publicSeoAlternates("/expeditions")},openGraph:{...seo,url:localizedSeoPath("/expeditions",locale)}}}
 
   return {
     title: isIndonesian ? "Ekspedisi Konservasi Pesisir Indonesia" : "Conservation Expeditions in Indonesia",
@@ -82,7 +84,7 @@ export default async function ExpeditionsPage({ searchParams }: ExpeditionsPageP
 
   if (usesWhatsAppOperations()) return <>
     <JsonLd data={structuredData} />
-    <ExpeditionsView locale={locale} currency={displayCurrency} filters={filters} results={expeditions} total={total} />
+    <Listing locale={locale} currency={displayCurrency} trips={expeditions} regions={results.regions} params={params}/>
   </>;
 
   return (
